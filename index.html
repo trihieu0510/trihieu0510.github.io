@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tri Hieu Nguyen</title>
+  <meta name="description" content="Tri Hieu Nguyen. A personal site built as a CD shelf: pick a disc to read about me, my studies, projects and work.">
+  <meta property="og:title" content="Tri Hieu Nguyen">
+  <meta property="og:description" content="A personal site built as a CD shelf. Pick a disc.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Jersey+25&display=swap" rel="stylesheet">
+  <link rel="icon" id="favicon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <span class="tools">
+      <button class="switch" id="lights" type="button" aria-pressed="true">Lights<i></i></button>
+      <button class="link" id="sound" type="button">Sound: on</button>
+    </span>
+  </header>
+
+  <!-- Rack view: the pixel-art scene fills the page.
+       The drawing is on the canvas; each case has an invisible button over it. -->
+  <section class="stage" id="stage">
+    <nav class="scene" id="scene" aria-label="Sections">
+      <canvas id="canvas" width="191" height="210"></canvas>
+    </nav>
+    <p class="hint" id="hint" aria-live="polite"></p>
+  </section>
+
+  <!-- Reading view: the content fills the page -->
+  <main class="panel" id="panel" hidden></main>
+
+  <!-- Player bar, pinned to the bottom while reading -->
+  <footer class="bar" id="bar" hidden>
+    <span class="keys">
+      <button class="key" id="prev" type="button" aria-label="Previous disc" title="Previous"></button>
+      <button class="key" id="toggle" type="button" title="Play / pause"></button>
+      <button class="key" id="next" type="button" aria-label="Next disc" title="Next"></button>
+    </span>
+    <span class="now" id="now"></span>
+    <span class="time" id="time">00:00</span>
+    <nav class="jumps" id="jumps" aria-label="Other sections"></nav>
+    <button class="link" id="eject" type="button">Eject</button>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

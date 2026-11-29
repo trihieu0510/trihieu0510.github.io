@@ -1,0 +1,934 @@
+// ---------------------------------------------------------------
+// 1. YOUR CONTENT — each disc is one section of the site.
+//    `title` is the full name; `short` is the one word printed on the case.
+// ---------------------------------------------------------------
+const DISCS = [
+  {
+    no: "01", title: "About me", short: "About", sub: "The debut album",
+    html: `
+      <p class="lead">Hi, I'm Hieu.</p>
+      <p>I study Computational Data Science (Y2) at The Chinese University of Hong Kong.</p>
+      <p>I like building, automating and developing anything AI related.</p>
+      <p>I collect CDs, play video games, and I'm an enthusiast of anything tech related.</p>
+      <figure class="art">
+        <img src="wave.png" width="176" height="116" alt="Pixel art of The Great Wave off Kanagawa by Hokusai">
+        <figcaption><i>My favourite art piece.</i></figcaption>
+      </figure>`
+  },
+  {
+    no: "02", title: "Education", short: "Study", sub: "The early years",
+    html: `
+      <ol class="timeline">
+        <li><span class="when">2025 to 2028</span><b>The Chinese University of Hong Kong</b>
+          BSc in Computational Data Science, Year 2. Minor in Risk Management Science.
+          <small>Studying regression, optimization, data structures and programming. A mix of statistics and computer science.</small></li>
+        <li><span class="when">High school</span><b>Nguyen Sieu High School, Vietnam</b>
+          The Vietnamese programme and A-levels, side by side.
+          <small>SAT 1540 · IGCSE 4A* 1A · A-levels 2A* 1A · GPA 9.3</small></li>
+      </ol>`
+  },
+  {
+    no: "03", title: "Projects", short: "Builds", sub: "The compilation",
+    html: `
+      <ol class="timeline">
+        <li><span class="when">2026</span><b>Quill</b>
+          An app that helps me write CVs and cover letters.
+          <a href="https://quillcv.vercel.app/?demo=1" target="_blank" rel="noopener">Demo</a></li>
+        <li><span class="when">2026</span><b>Job watcher</b>
+          A bot that checks for new internships in Hong Kong every morning and sends them to my Discord.
+          <a href="https://github.com/trihieu0510/hk-job-watcher" target="_blank" rel="noopener">GitHub</a></li>
+        <li><span class="when">2026</span><b>Robot arm</b>
+          A robot arm that listens to what you say and picks things up.
+          <a href="https://github.com/trihieu0510/Summer-Research---VLA-ArmPi-Ultra" target="_blank" rel="noopener">GitHub</a></li>
+        <li><span class="when">2026</span><b>ISA website</b>
+          The website for CUHK's International Student Association.
+          <a href="https://github.com/trihieu0510/isa" target="_blank" rel="noopener">GitHub</a></li>
+        <li><span class="when">2026</span><b>Closing the First Mile</b>
+          A map of where Hong Kong could put more recycling bins. Made for CUHK DataHack.
+          <a href="https://github.com/trihieu0510/Data-web-final" target="_blank" rel="noopener">GitHub</a></li>
+      </ol>`
+  },
+  {
+    no: "04", title: "Career", short: "Work", sub: "Greatest hits",
+    html: `
+      <ol class="tracks">
+        <li><span class="n">1</span><div><p class="head"><b>General Learning</b><i></i><span class="len">2026 to now</span></p>AI Product Intern<p class="what">I speed up humanity's rate of learning with AI.</p></div></li>
+        <li><span class="n">2</span><div><p class="head"><b>Department of Systems Engineering and Engineering Management, CUHK</b><i></i><span class="len">2026</span></p>Research Intern<p class="what">I built a voice-controlled vision-language-action robot arm.</p></div></li>
+        <li><span class="n">3</span><div><p class="head"><b>International Student Association, CUHK</b><i></i><span class="len">2026 to now</span></p>IT Manager<p class="what">I manage the membership payment system, built the website, and automate repetitive tasks.</p></div></li>
+      </ol>`
+  },
+  {
+    no: "05", title: "Skills", short: "Skills", sub: "The instrumental",
+    html: `
+      <dl class="skills">
+        <dt>Code</dt><dd><span>Python</span><span>SQL</span><span>C</span><span>C++</span><span>R</span></dd>
+        <dt>Data</dt><dd><span>Pandas</span><span>NumPy</span><span>scikit-learn</span></dd>
+        <dt>AI</dt><dd><span>LLM APIs</span><span>Multi-agent pipelines</span><span>Structured JSON output</span><span>OpenCV</span></dd>
+        <dt>Web</dt><dd><span>FastAPI</span><span>PostgreSQL</span><span>Supabase</span></dd>
+        <dt>Robotics</dt><dd><span>ROS 2</span></dd>
+        <dt>Tools</dt><dd><span>Git</span><span>GitHub</span><span>Pytest</span><span>CI</span></dd>
+        <dt>Speak</dt><dd><span>Vietnamese (native)</span><span>English (IELTS 8.0)</span></dd>
+      </dl>`
+  },
+  {
+    no: "06", title: "Collection", short: "Likes", sub: "The B-sides",
+    html: `
+      <h2>Albums</h2>
+      <div class="covers">
+        <figure><a href="https://www.youtube.com/results?search_query=RPT+MCK+HVL" target="_blank" rel="noopener" title="Listen to HVL on YouTube"><img src="covers/hvl.png" width="224" height="224" alt="HVL album cover"></a><figcaption><b>HVL</b>MCK</figcaption></figure>
+        <figure><a href="https://www.youtube.com/results?search_query=Daniel+Caesar+NEVER+ENOUGH+full+album" target="_blank" rel="noopener" title="Listen to Never Enough on YouTube"><img src="covers/never.png" width="224" height="224" alt="Never Enough album cover"></a><figcaption><b>Never Enough</b>Daniel Caesar</figcaption></figure>
+        <figure><a href="https://www.youtube.com/results?search_query=Ng%E1%BB%8Dt+Ng'bthg+full+album" target="_blank" rel="noopener" title="Listen to Ng'bthg on YouTube"><img src="covers/ngbthg.png" width="224" height="224" alt="Ng'bthg album cover"></a><figcaption><b>Ng'bthg</b>Ngot</figcaption></figure>
+        <figure><a href="https://www.youtube.com/results?search_query=Lamp+%E6%81%8B%E4%BA%BA%E3%81%B8+For+Lovers+full+album" target="_blank" rel="noopener" title="Listen to For Lovers on YouTube"><img src="covers/lamp.png" width="224" height="224" alt="For Lovers album cover"></a><figcaption><b>For Lovers</b>Lamp</figcaption></figure>
+        <figure><a href="https://www.youtube.com/results?search_query=Joji+Nectar+full+album" target="_blank" rel="noopener" title="Listen to Nectar on YouTube"><img src="covers/nectar.png" width="224" height="224" alt="Nectar album cover"></a><figcaption><b>Nectar</b>Joji</figcaption></figure>
+      </div>
+      <h2>Films and shows</h2>
+      <div class="covers">
+        <figure><a href="https://www.imdb.com/title/tt3783958/" target="_blank" rel="noopener" title="La La Land on IMDb"><img src="covers/lalaland.png" width="224" height="336" alt="La La Land poster"></a><figcaption><b>La La Land</b></figcaption></figure>
+        <figure><a href="https://www.imdb.com/title/tt2582802/" target="_blank" rel="noopener" title="Whiplash on IMDb"><img src="covers/whiplash.png" width="224" height="336" alt="Whiplash poster"></a><figcaption><b>Whiplash</b></figcaption></figure>
+        <figure><a href="https://www.imdb.com/title/tt1160419/" target="_blank" rel="noopener" title="Dune on IMDb"><img src="covers/dune.png" width="224" height="336" alt="Dune poster"></a><figcaption><b>Dune</b></figcaption></figure>
+        <figure><a href="https://www.imdb.com/title/tt3901826/" target="_blank" rel="noopener" title="The Breadwinner on IMDb"><img src="covers/breadwinner.png" width="224" height="336" alt="The Breadwinner poster"></a><figcaption><b>The Breadwinner</b></figcaption></figure>
+        <figure><a href="https://www.imdb.com/title/tt0898266/" target="_blank" rel="noopener" title="The Big Bang Theory on IMDb"><img src="covers/bigbang.png" width="224" height="336" alt="The Big Bang Theory poster"></a><figcaption><b>The Big Bang Theory</b></figcaption></figure>
+      </div>
+      <h2>Games</h2>
+      <dl class="games">
+        <dt>Solo</dt><dd>Dead Cells</dd><dd>Hades I / II</dd><dd>Moonlighter</dd>
+        <dt>Competitive</dt><dd>League of Legends</dd><dd>Valorant</dd><dd>Brawl Stars</dd>
+      </dl>`
+  },
+  {
+    no: "07", title: "Contact", short: "Hello", sub: "The single",
+    html: `
+      <ul class="rows">
+        <li><span>Email</span><div><a href="mailto:ngtrihieu2007@gmail.com">ngtrihieu2007@gmail.com</a></div></li>
+        <li><span>GitHub</span><div><a href="https://github.com/trihieu0510" target="_blank" rel="noopener">github.com/trihieu0510</a></div></li>
+        <li><span>LinkedIn</span><div><a href="https://www.linkedin.com/in/nguyentrihieu/" target="_blank" rel="noopener">linkedin.com/in/nguyentrihieu</a></div></li>
+      </ul>`
+  },
+  {
+    // The hidden track: its case only appears on the shelf once every other disc has been played.
+    no: "08", title: "Hidden track", short: "?", sub: "You found it", hidden: true, guestbook: true,
+    html: `
+      <p class="lead">Hi, thanks for making it this far.</p>
+      <p>I hope this website gives you a better idea of me and my personality. It has been my vision ever
+      since I wanted to make a page that fully expresses who I am. I hope you enjoyed the whole experience,
+      and feel free to drop a note underneath :)</p>
+      <p>I'm always open to meeting new people and ideas, so feel free to get in touch with me. (Like, fr.)</p>
+      <p class="sign">Hieu</p>
+      <blockquote>"[Jazz] is conflict and compromise."<cite>Sebastian, La La Land</cite></blockquote>
+
+      <h2>The mixtape</h2>
+      <p class="quiet"><a href="https://music.youtube.com/playlist?list=PLeIGDhOD9r0k" target="_blank" rel="noopener">Open the whole playlist</a></p>
+      <ol class="tracks mix">
+        <li><span class="n">1</span><div><p class="head"><b><a href="https://www.youtube.com/watch?v=4XKjtyMb_6A&amp;list=PLeIGDhOD9r0k" target="_blank" rel="noopener">Mia &amp; Sebastian's Theme</a></b><i></i><span class="len">Justin Hurwitz</span></p></div></li>
+        <li><span class="n">2</span><div><p class="head"><b><a href="https://www.youtube.com/watch?v=pfU0QORkRpY&amp;list=PLeIGDhOD9r0k" target="_blank" rel="noopener">Ylang Ylang EP (Live Session)</a></b><i></i><span class="len">FKJ</span></p></div></li>
+        <li><span class="n">3</span><div><p class="head"><b><a href="https://www.youtube.com/watch?v=RkXStDkolwE&amp;list=PLeIGDhOD9r0k" target="_blank" rel="noopener">Cho</a></b><i></i><span class="len">Ngot</span></p></div></li>
+        <li><span class="n">4</span><div><p class="head"><b><a href="https://www.youtube.com/watch?v=TH2IZJqNMTI&amp;list=PLeIGDhOD9r0k" target="_blank" rel="noopener">Emily's Song</a></b><i></i><span class="len">Daniel Caesar</span></p></div></li>
+        <li><span class="n">5</span><div><p class="head"><b><a href="https://www.youtube.com/watch?v=M_pwXvnAZZo&amp;list=PLeIGDhOD9r0k" target="_blank" rel="noopener">Ocho Rios</a></b><i></i><span class="len">Daniel Caesar</span></p></div></li>
+        <li><span class="n">6</span><div><p class="head"><b><a href="https://www.youtube.com/watch?v=Eakt1tkxIXc&amp;list=PLeIGDhOD9r0k" target="_blank" rel="noopener">Loose</a></b><i></i><span class="len">Daniel Caesar</span></p></div></li>
+        <li><span class="n">7</span><div><p class="head"><b><a href="https://www.youtube.com/watch?v=EZE62LpaqHg&amp;list=PLeIGDhOD9r0k" target="_blank" rel="noopener">See You Again</a></b><i></i><span class="len">Tyler, The Creator</span></p></div></li>
+        <li><span class="n">8</span><div><p class="head"><b><a href="https://www.youtube.com/watch?v=RaaccfAJiOo&amp;list=PLeIGDhOD9r0k" target="_blank" rel="noopener">Toronto 2014</a></b><i></i><span class="len">Daniel Caesar</span></p></div></li>
+        <li><span class="n">9</span><div><p class="head"><b><a href="https://www.youtube.com/watch?v=qU9mHegkTc4&amp;list=PLeIGDhOD9r0k" target="_blank" rel="noopener">505</a></b><i></i><span class="len">Arctic Monkeys</span></p></div></li>
+        <li><span class="n">10</span><div><p class="head"><b><a href="https://www.youtube.com/watch?v=UnuEzP1rDLY&amp;list=PLeIGDhOD9r0k" target="_blank" rel="noopener">Babydoll</a></b><i></i><span class="len">Dominic Fike</span></p></div></li>
+        <li><span class="n">11</span><div><p class="head"><b><a href="https://www.youtube.com/watch?v=1aokooixKIo&amp;list=PLeIGDhOD9r0k" target="_blank" rel="noopener">Sparks</a></b><i></i><span class="len">Coldplay</span></p></div></li>
+        <li><span class="n">12</span><div><p class="head"><b><a href="https://www.youtube.com/watch?v=Iy-dJwHVX84&amp;list=PLeIGDhOD9r0k" target="_blank" rel="noopener">Money Trees</a></b><i></i><span class="len">Kendrick Lamar</span></p></div></li>
+        <li><span class="n">13</span><div><p class="head"><b><a href="https://www.youtube.com/watch?v=3vEiqil5d3Q&amp;list=PLeIGDhOD9r0k" target="_blank" rel="noopener">Notion</a></b><i></i><span class="len">The Rare Occasions</span></p></div></li>
+      </ol>
+
+      <h2>Guestbook</h2>
+      <p class="quiet">Only people who found this disc can sign it.</p>
+      <form class="guest" id="guestForm">
+        <input id="guestName" maxlength="40" placeholder="Your name" aria-label="Your name" required>
+        <input id="guestMessage" maxlength="200" placeholder="Leave a note" aria-label="Your note" required>
+        <button type="submit">Sign</button>
+      </form>
+      <p class="quiet" id="guestStatus" aria-live="polite"></p>
+      <ul class="guestlist" id="guestList"></ul>`
+  }
+];
+
+// ---------------------------------------------------------------
+// 2. The pixel-art scene. Everything is drawn on a 191x210 canvas
+//    and scaled up by a whole number, so every pixel stays sharp.
+//    Objects use one fixed 3D projection: depth goes up and to the right.
+// ---------------------------------------------------------------
+const canvas = document.getElementById("canvas");
+const g = canvas.getContext("2d");
+
+// palette: white, black, and four greys for shading
+const W = "#ffffff", K = "#111111", G1 = "#ececec", G2 = "#d2d2d2", G3 = "#a3a3a3", G4 = "#5c5c5c";
+
+const F = 0.35;                 // how much depth is squashed on screen
+const D = 32;                   // on-screen depth of a case / the reader
+const X0 = 50, Y0 = 42;         // top-left corner of the first case
+const SW = 10, SH = 92;         // case spine: width, height (cases stand upright)
+const PITCH = 13;               // distance between cases
+const POP = 8;                  // how far a case pops out
+const DISC_R = 39;
+const RX = 5, RY = 184, RW = 104, RH = 20;          // reader
+const WELL = { x: RX + RW / 2 + D / 2, y: RY - D / 2 };   // centre of the reader's top
+
+const caseX = (j) => X0 + j * PITCH;
+const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+
+// A 3D box: front face plus the top and right faces receding up-right.
+// topRows / sideCols draw only the near strip of a face (the rest is hidden by a neighbour).
+function box(x, y, w, h, d, front, top, side, topRows = d, sideCols = d) {
+  topRows = Math.min(d, topRows); sideCols = Math.min(d, sideCols);
+  for (let i = 1; i <= sideCols; i++) {                                       // right face
+    px(x + w - 1 + i, y - i, 1, h, side);
+    px(x + w - 1 + i, y - i + h - 1, 1, 1, K);
+    px(x + w - 1 + i, y - i, 1, 1, K);
+  }
+  if (sideCols === d) px(x + w - 1 + d, y - d, 1, h, K);
+  for (let i = 1; i <= topRows; i++) {                                        // top face
+    px(x + i, y - i, w, 1, top);
+    px(x + i, y - i, 1, 1, K);
+    px(x + w - 1 + i, y - i, 1, 1, K);
+  }
+  if (topRows === d) px(x + d, y - d, w, 1, K);
+  px(x, y, w, h, K);                                                          // front face
+  px(x + 1, y + 1, w - 2, h - 2, front);
+}
+
+// A circle in 3D (a disc, or the reader's well).
+// tilt 1 = lying flat, tilt 0 = standing upright inside a case, edge towards you.
+// colour(u, v, r) gets coordinates on the circle; clip(depth) can hide the back part.
+function circle(cx, cy, R, colour, clip, tilt = 1) {
+  cx = Math.round(cx); cy = Math.round(cy);
+  const th = (tilt * Math.PI) / 2, sin = Math.sin(th), cos = Math.cos(th);
+  // two axes of the circle on screen: one runs into the depth, the other swings from up to sideways
+  const ax = F, ay = -F, bx = -sin, by = -cos, det = ax * by - ay * bx;
+  const at = (sx, sy) => [(sx * by - sy * bx) / det, (ax * sy - ay * sx) / det];
+  const inside = (sx, sy) => {
+    const [a, b] = at(sx, sy);
+    return a * a + b * b <= R * R && (!clip || clip(a));
+  };
+  const rx = Math.ceil(R * (F + Math.abs(sin))) + 2, ry = Math.ceil(R * (F + Math.abs(cos))) + 2;
+  for (let sy = -ry; sy <= ry; sy++) {
+    for (let sx = -rx; sx <= rx; sx++) {
+      if (!inside(sx, sy)) continue;
+      const edge = !inside(sx - 1, sy) || !inside(sx + 1, sy) || !inside(sx, sy - 1) || !inside(sx, sy + 1);
+      const [a, b] = at(sx, sy);
+      px(cx + sx, cy + sy, 1, 1, edge ? K : colour(b, a, Math.hypot(a, b)));
+    }
+  }
+}
+
+function drawDisc(cx, cy, angle, clip, tilt = 1) {
+  circle(cx + (tilt < 0.5 ? 1 : 0), cy + (tilt < 0.5 ? 0 : 1), DISC_R, () => K, clip, tilt);   // thickness
+  circle(cx, cy, DISC_R, (u, v, r) => {
+    if (r < 5) return K;                                // hole
+    if (r < 13) return G2;                              // hub
+    let a = (Math.atan2(v, u) - angle) % Math.PI;       // two opposite light streaks
+    if (a < 0) a += Math.PI;
+    const d = Math.min(a, Math.PI - a);
+    return d < 0.2 ? G3 : d < 0.42 ? G1 : W;
+  }, clip, tilt);
+}
+
+// 3x5 pixel letters and digits for the spines and the reader display
+const FONT = {
+  0: "111101101101111", 1: "010110010010111", 2: "111001111100111", 3: "111001111001111", 4: "101101111001001",
+  5: "111100111001111", 6: "111100111101111", 7: "111001001001001", 8: "111101111101111", 9: "111101111001111",
+  A: "010101111101101", B: "110101110101110", C: "011100100100011", D: "110101101101110", E: "111100110100111",
+  F: "111100110100100", G: "011100101101011", H: "101101111101101", I: "111010010010111", J: "001001001101010",
+  K: "101101110101101", L: "100100100100111", M: "101111111101101", N: "110101101101101", O: "010101101101010",
+  P: "110101110100100", Q: "010101101111011", R: "110101110101101", S: "011100010001110", T: "111010010010010",
+  U: "101101101101111", V: "101101101101010", W: "101101111111101", X: "101101010101101", Y: "101101010010010",
+  Z: "111001010100111", "?": "111001011000010"
+};
+// plot(n, col, row) is called for every lit pixel of character number n
+function glyphs(str, plot) {
+  [...str.toUpperCase()].forEach((ch, n) => {
+    const bits = FONT[ch];
+    if (bits) for (let k = 0; k < 15; k++) if (bits[k] === "1") plot(n, k % 3, (k / 3) | 0);
+  });
+}
+const text = (str, x, y, c) => glyphs(str, (n, col, row) => px(x + n * 4 + col, y + row, 1, 1, c));
+
+// Every case has its own spine, like a collection built up over time.
+//   paper / ink: the two colours    short: how much lower than a standard case it stands
+//   rule, band, edge, low: small design differences (see drawCase)
+const SPINES = [
+  { paper: W,  ink: K },                          // plain white, black number tab
+  { paper: G1, ink: K, rule: true },              // off-white with a thin rule under the number
+  { paper: G4, ink: W, short: 2 },                // dark grey, slightly shorter
+  { paper: W,  ink: K, band: true },              // white with a solid black band near the bottom
+  { paper: G2, ink: K, short: 3 },                // mid grey, the shortest
+  { paper: W,  ink: K, edge: true },              // white with a dotted edge
+  { paper: G1, ink: K, low: true, short: 1 }      // number at the bottom instead of the top
+];
+const HIDDEN_SPINE = { paper: K, ink: W };        // the hidden disc is solid black
+
+// One upright case: number tab, name running down the spine, and its own decoration.
+function drawCase(j, pop) {
+  const d = DISCS[j], st = d.hidden ? HIDDEN_SPINE : SPINES[j % SPINES.length];
+  const short = st.short || 0, h = SH - short;
+  const x = caseX(j) - pop, y = Y0 + pop + short;
+  // only the strips of the top and side that stick out past the shelf and the next case show
+  box(x, y, SW, h, D, st.paper, G1, G2, 2 + short + pop, 3 + pop);
+  const tabY = st.low ? y + h - 10 : y + 1;
+  px(x + 1, tabY, SW - 2, 9, st.ink);                    // number tab
+  text(d.no, x + 2, tabY + 2, st.paper);
+  const nameY = st.low ? y + 5 : y + 15;
+  glyphs(d.short, (n, col, row) => px(x + 2 + (4 - row), nameY + n * 4 + col, 1, 1, st.ink));   // name, top to bottom
+  if (st.rule) px(x + 1, y + 11, SW - 2, 1, st.ink);
+  if (st.edge) for (let k = 12; k < h - 2; k += 2) px(x + SW - 2, y + k, 1, 1, st.ink);
+  if (st.band) px(x + 1, y + h - 18, SW - 2, 10, st.ink);
+}
+
+// The shelf: a box open at the front, with the cases standing side by side.
+function drawRack(pops) {
+  const inner = Math.round(slots * PITCH) - (PITCH - SW);
+  const left = X0 - 5, width = inner + 12, top = Y0 - 6, bottom = Y0 + SH + 1, tall = bottom - top - 4;
+  box(left, bottom, width, 4, D, G1, G2, G2);                         // bottom board
+  px(X0 - 1, top + 4, inner + 4, tall, G3);                           // shadow inside
+  px(left, top + 4, 4, tall, K);                                      // left wall
+  px(left + 1, top + 4, 2, tall, G1);
+  box(left + width - 4, top + 4, 4, tall, D, G1, W, G2);              // right wall
+  DISCS.map((_, j) => j).filter(onShelf).sort((a, b) => pops[a] - pops[b] || a - b)   // popped-out cases are drawn last
+    .forEach((j) => drawCase(j, pops[j]));
+  box(left, top, width, 4, D, G1, W, G2);                             // top board
+}
+
+// The CD player: a top-loading deck with a platter, a display, transport buttons and a volume knob.
+function drawReader(display, ledOn) {
+  // soft shadow on the ground
+  for (let y = 0; y < 3; y++) for (let x = RX + 4 + y; x < RX + RW + D - 8 - y; x++) if ((x + y) % 2) px(x, RY + RH + 2 + y, 1, 1, G2);
+  px(RX + 6, RY + RH, 10, 2, K); px(RX + RW - 16, RY + RH, 10, 2, K);        // feet
+  box(RX, RY, RW, RH, D, G1, W, G2);
+
+  // side: cooling slots that follow the perspective
+  for (let k = 0; k < 4; k++) for (let i = 9; i < 25; i++) px(RX + RW - 1 + i, RY - i + 5 + k * 3, 1, 1, G4);
+
+  // top: hinge blocks at the back, then the platter well
+  px(RX + D + 16, RY - D - 2, 14, 2, K); px(RX + D + RW - 32, RY - D - 2, 14, 2, K);
+  circle(WELL.x, WELL.y, DISC_R + 4, (u, v, r) => (r > DISC_R + 1 ? G1 : r > DISC_R - 3 ? G3 : r < 3 ? K : r < 9 ? W : r < 12 ? G3 : G2));
+
+  // front: a darker base strip, the display, three transport buttons, a light and a volume knob
+  px(RX + 1, RY + RH - 4, RW - 2, 3, G2);
+  px(RX + 1, RY + RH - 5, RW - 2, 1, G3);
+  px(RX + 5, RY + 3, 46, 11, K);                                       // display window
+  px(RX + 6, RY + 4, 44, 9, G4);
+  px(RX + 7, RY + 5, 42, 7, K);
+  if (display) {
+    text(display, RX + 9, RY + 6, W);
+    for (let k = 0; k < 3; k++) px(RX + 43 + k * 2, RY + 10 - k * 2, 1, 1 + k * 2, G3);   // level bars
+  } else for (let k = 0; k < 2; k++) px(RX + 9 + k * 4, RY + 8, 3, 1, G4);
+  const icons = [["..#", ".##", "###", ".##", "..#"], ["#..", "##.", "###", "##.", "#.."], ["#.#", "#.#", "#.#", "#.#", "#.#"]];
+  icons.forEach((rows, k) => {                                         // previous, play, pause
+    const bx = RX + 55 + k * 10;
+    px(bx, RY + 4, 8, 9, K); px(bx + 1, RY + 5, 6, 7, W);
+    px(bx + 1, RY + 11, 6, 1, G2);
+    rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === "#") px(bx + 2 + x + (k === 2 ? 0 : 0), RY + 6 + y, 1, 1, K); }));
+  });
+  px(RX + 86, RY + 4, 3, 3, K); px(RX + 87, RY + 5, 1, 1, ledOn ? K : W);    // light
+  // volume knob
+  for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) {
+    const r = Math.hypot(x, y);
+    if (r <= 4.5) px(RX + 96 + x, RY + 9 + y, 1, 1, r > 3.5 ? K : x + y < -2 ? W : G1);
+  }
+  px(RX + 96, RY + 6, 1, 3, K);                                        // knob marker
+}
+
+// Where the disc is during its trip: 0 = inside its case, 1 = in the reader.
+const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t));
+function discSpot(i, p, pop) {
+  const fx0 = caseX(i) - pop + SW / 2, fy0 = Y0 + pop + SH / 2;   // middle of the spine
+  if (p < 0.5) {                       // sliding out of the case, upright, towards you
+    const depth = 46 - 90 * ease(p / 0.5);
+    return { x: fx0 + depth * F, y: fy0 - depth * F, tilt: 0, clip: (a) => depth + a <= 0 };
+  }
+  const e = ease((p - 0.5) / 0.5);     // travelling to the reader, tipping flat on the way
+  const ox = fx0 - 44 * F, oy = fy0 + 44 * F;
+  return { x: ox + (WELL.x - ox) * e, y: oy + (WELL.y - 1 - oy) * e, tilt: e };
+}
+
+// ---------------------------------------------------------------
+// 3. State + page elements
+// ---------------------------------------------------------------
+const scene = document.getElementById("scene"), panel = document.getElementById("panel");
+const touch = matchMedia("(hover: none)").matches;
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let hovered = null;      // disc under the cursor / keyboard focus
+let picked = null;       // touch: disc popped out by a first tap
+let loaded = null;       // disc sitting in the reader
+let flight = null;       // { i, p } while a disc is travelling
+let reading = false;     // reader is "reading" (light blinks)
+let busy = false, skipping = false, plays = 0;
+let angle = 0;
+const pops = DISCS.map(() => 0);
+const running = new Set();
+
+// Which discs this visitor has played. Playing all of them unlocks the hidden one.
+const BONUS = DISCS.findIndex((d) => d.hidden);
+let played = new Set();
+try { played = new Set(JSON.parse(localStorage.getItem("played") || "[]")); } catch {}
+const unlocked = () => DISCS.every((d, i) => d.hidden || played.has(i));
+// The shelf only has room for the hidden disc once it has been revealed: it widens by one slot.
+let revealed = false;
+try { revealed = localStorage.getItem("revealed") === "yes"; } catch {}
+let slots = DISCS.length - (revealed ? 0 : 1);          // how many cases wide the shelf is (animated)
+const onShelf = (i) => !DISCS[i].hidden || revealed;
+const available = onShelf;                              // the player bar offers it only after the reveal too
+function markPlayed(i) {
+  if (DISCS[i].hidden || played.has(i)) return;
+  const before = unlocked();
+  played.add(i);
+  try { localStorage.setItem("played", JSON.stringify([...played])); } catch {}
+  if (!before && unlocked()) refreshLock();
+}
+function refreshLock() {
+  picks[BONUS].hidden = !revealed;
+  jumps[BONUS].hidden = !revealed;
+}
+
+const picks = DISCS.map((d, i) => {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = "pick";
+  el.setAttribute("aria-label", `${d.no} ${d.title}`);
+  el.title = d.title;
+  el.addEventListener("mouseenter", () => (hovered = i));
+  el.addEventListener("mouseleave", () => hovered === i && (hovered = null));
+  el.addEventListener("focus", () => (hovered = i));
+  el.addEventListener("blur", () => hovered === i && (hovered = null));
+  el.addEventListener("click", () => {
+    primeAudio();
+    // On touch screens there is no hover: first tap pops out, second tap plays.
+    if (touch && picked !== i && loaded !== i) { setPicked(i); return; }
+    loaded === i ? eject() : play(i);
+  });
+  scene.append(el);
+  return el;
+});
+
+function setPicked(i) {
+  picked = i;
+  picks.forEach((p, k) => p.classList.toggle("picked", k === i));
+}
+
+function layout() {
+  const s = innerWidth >= 620 && innerHeight >= 780 ? 3 : 2;   // screen pixels per art pixel
+  scene.style.setProperty("--s", s);
+  scene.style.zoom = Math.min(1, (innerWidth - 16) / (canvas.width * s));   // shrink to fit narrow phones
+  picks.forEach((el, j) => {
+    el.style.left = (caseX(j) - 2) * s + "px";
+    el.style.width = PITCH * s + "px";
+    el.style.top = (Y0 - 2) * s + "px";
+    el.style.height = (SH + 4) * s + "px";
+  });
+}
+addEventListener("resize", layout);
+layout();
+
+// ---------------------------------------------------------------
+// Music: every disc has its own song
+// ---------------------------------------------------------------
+// The music is one small jazz band that keeps playing while you read.
+// It never restarts between sections: bass, chords and cymbal carry on, and only the
+// melody changes, on the next bar line, so each section has its own tune without a jolt.
+// To use a real recording instead, put an audio file in this folder and name it here
+// (for example "music/jazz.mp3"); it will loop across every section.
+const MUSIC_FILE = "";
+
+const soundBtn = document.getElementById("sound");
+let soundOn = true;
+try { soundOn = localStorage.getItem("sound") !== "off"; } catch {}
+let actx = null, band = null, audioEl = null;
+
+// Browsers only allow sound after a click, so this runs inside the click.
+function primeAudio() {
+  if (!soundOn) return;
+  try { actx ??= new AudioContext(); actx.resume(); } catch {}
+}
+
+// A ii-V-I-vi turnaround in C, one chord per bar. Notes are MIDI numbers.
+//   root: bass note   third: minor (3) or major (4)   tones: piano voicing   scale: notes the melody may use
+const CHORDS = [
+  { root: 38, third: 3, tones: [53, 57, 60, 64], scale: [62, 65, 67, 69, 72, 74, 77] },   // Dm7
+  { root: 43, third: 4, tones: [53, 57, 59, 64], scale: [62, 65, 67, 69, 71, 74, 77] },   // G7
+  { root: 36, third: 4, tones: [52, 55, 59, 62], scale: [64, 67, 69, 71, 72, 76, 79] },   // Cmaj7
+  { root: 45, third: 3, tones: [55, 60, 64, 67], scale: [64, 67, 69, 72, 74, 76, 79] }    // Am7
+];
+const BEAT = 0.62;                                  // seconds per beat (about 97 bpm)
+const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
+const seeded = (seed) => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+
+function startMusic(i) {
+  if (!soundOn) return;
+  if (MUSIC_FILE) {
+    if (!audioEl) { audioEl = new Audio(MUSIC_FILE); audioEl.loop = true; audioEl.volume = 0.5; audioEl.play().catch(() => {}); }
+    return;
+  }
+  primeAudio();
+  if (!actx) return;
+  if (band) { band.section = i; return; }           // already playing: just hand the melody to the new section
+
+  const out = actx.createGain(), warm = actx.createBiquadFilter(), now = actx.currentTime;
+  warm.type = "lowpass"; warm.frequency.value = 3600;
+  out.gain.setValueAtTime(0.0001, now);
+  out.gain.exponentialRampToValueAtTime(0.55, now + 1.5);          // fade in
+  out.connect(warm).connect(actx.destination);
+  const noise = actx.createBuffer(1, actx.sampleRate * 0.25, actx.sampleRate), data = noise.getChannelData(0);
+  for (let k = 0; k < data.length; k++) data[k] = Math.random() * 2 - 1;
+
+  // one note: an oscillator with a quick attack and a slow fade, like a struck key
+  const note = (type, midi, at, len, vol) => {
+    const o = actx.createOscillator(), e = actx.createGain();
+    o.type = type; o.frequency.value = hz(midi);
+    e.gain.setValueAtTime(0.0001, at);
+    e.gain.exponentialRampToValueAtTime(vol, at + 0.015);
+    e.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    o.connect(e).connect(out); o.start(at); o.stop(at + len + 0.05);
+  };
+  const cymbal = (at, vol, len) => {
+    const src = actx.createBufferSource(), hp = actx.createBiquadFilter(), e = actx.createGain();
+    src.buffer = noise; hp.type = "highpass"; hp.frequency.value = 7000;
+    e.gain.setValueAtTime(vol, at);
+    e.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    src.connect(hp).connect(e).connect(actx.destination); src.start(at); src.stop(at + len + 0.02);
+  };
+
+  band = { out, step: 0, next: now + 0.12, section: i, playing: i, rnd: seeded(i * 97 + 5), at: 3 };
+  const me = band;
+  const schedule = () => {
+    while (me.next < actx.currentTime + 0.3) {
+      const n = me.step, beat = (n >> 1) % 4, off = n & 1, bar = n >> 3, t = me.next;
+      const ch = CHORDS[bar % 4], nextCh = CHORDS[(bar + 1) % 4];
+      if (n % 8 === 0) me.playing = me.section;                           // a new section takes over on the bar line
+      if (n % 16 === 0) me.rnd = seeded(me.playing * 97 + 5 + (bar >> 3)); // each section has its own two-bar idea
+
+      if (!off) {                                                         // walking bass, one note per beat
+        const walk = [ch.root, ch.root + ch.third, ch.root + 7, nextCh.root - 1][beat];
+        note("triangle", walk, t, BEAT * 0.95, 0.5);
+        cymbal(t, beat % 2 ? 0.05 : 0.03, beat % 2 ? 0.09 : 0.05);        // ride, a little louder on 2 and 4
+      } else if (beat % 2) cymbal(t, 0.02, 0.04);                         // the swung skip note
+      if ((beat === 0 && !off) || (beat === 1 && off)) {                  // piano chord on 1 and the "and" of 2
+        ch.tones.forEach((m) => { note("sine", m, t, BEAT * 1.9, 0.055); note("sine", m + 12, t, BEAT * 0.9, 0.012); });
+      }
+      if (me.rnd() < (off ? 0.4 : 0.55)) {                                // melody: a wandering line with rests
+        me.at = Math.max(0, Math.min(ch.scale.length - 1, me.at + [-2, -1, -1, 1, 1, 2][Math.floor(me.rnd() * 6)]));
+        note(me.playing % 2 ? "triangle" : "sine", ch.scale[me.at] + (me.playing % 3 === 2 ? 12 : 0), t, BEAT * (me.rnd() < 0.3 ? 1.8 : 0.8), 0.11);
+      }
+      me.next += BEAT * (off ? 0.34 : 0.66);                              // swing: long-short
+      me.step++;
+    }
+  };
+  schedule();
+  band.timer = setInterval(schedule, 60);
+}
+
+function stopMusic() {
+  if (audioEl) { audioEl.pause(); audioEl = null; }
+  if (!band) return;
+  clearInterval(band.timer);
+  const out = band.out;
+  out.gain.cancelScheduledValues(actx.currentTime);
+  out.gain.setTargetAtTime(0, actx.currentTime, 0.2);                      // fade out
+  setTimeout(() => out.disconnect(), 1500);
+  band = null;
+}
+
+// Short sound effects, made on the spot (no audio files).
+function sfx(kind) {
+  if (!soundOn) return;
+  primeAudio();
+  if (!actx) return;
+  const t = actx.currentTime, out = actx.createGain();
+  out.connect(actx.destination);
+  const tone = (type, from, to, len, vol) => {
+    const o = actx.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(to, t + len);
+    out.gain.setValueAtTime(vol, t);
+    out.gain.exponentialRampToValueAtTime(0.001, t + len);
+    o.connect(out); o.start(t); o.stop(t + len + 0.02);
+  };
+  if (kind === "click") tone("square", 900, 600, 0.05, 0.05);          // a button or a case
+  else if (kind === "thunk") tone("sine", 150, 55, 0.14, 0.25);        // the disc lands
+  else if (kind === "blip") tone("triangle", 660, 1320, 0.09, 0.08);   // someone signed the guestbook
+  else if (kind === "whirr") {                                         // the reader spins up
+    const len = 0.8, buf = actx.createBuffer(1, actx.sampleRate * len, actx.sampleRate), data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const src = actx.createBufferSource(), band = actx.createBiquadFilter();
+    src.buffer = buf;
+    band.type = "bandpass"; band.Q.value = 4;
+    band.frequency.setValueAtTime(250, t);
+    band.frequency.exponentialRampToValueAtTime(2200, t + len);
+    out.gain.setValueAtTime(0.001, t);
+    out.gain.exponentialRampToValueAtTime(0.09, t + len * 0.6);
+    out.gain.exponentialRampToValueAtTime(0.001, t + len);
+    src.connect(band).connect(out); src.start(t);
+  }
+}
+
+// Pixel icons for the player buttons, built from small bitmaps so they follow the page colours.
+const KEYS = {
+  play:  ["#......", "###....", "#####..", "#######", "#####..", "###....", "#......"],
+  pause: ["##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##"],
+  prev:  ["#.....#", "#...###", "#.#####", "#######", "#.#####", "#...###", "#.....#"],
+  next:  ["#.....#", "###...#", "#####.#", "#######", "#####.#", "###...#", "#.....#"]
+};
+function keyIcon(name) {
+  let rects = "";
+  KEYS[name].forEach((row, y) => [...row].forEach((ch, x) => { if (ch === "#") rects += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }));
+  return `<svg viewBox="0 0 7 7" width="14" height="14" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+}
+const toggleBtn = document.getElementById("toggle");
+document.getElementById("prev").innerHTML = keyIcon("prev");
+document.getElementById("next").innerHTML = keyIcon("next");
+
+function showSound() {
+  soundBtn.textContent = soundOn ? "Sound: on" : "Sound: off";
+  soundBtn.setAttribute("aria-pressed", soundOn);
+  toggleBtn.innerHTML = keyIcon(soundOn ? "pause" : "play");
+  toggleBtn.setAttribute("aria-label", soundOn ? "Pause the music" : "Play the music");
+}
+function toggleSound() {
+  soundOn = !soundOn;
+  try { localStorage.setItem("sound", soundOn ? "on" : "off"); } catch {}
+  showSound();
+  if (soundOn && loaded !== null && !busy) { primeAudio(); sfx("click"); startMusic(loaded); }
+  else stopMusic();
+}
+soundBtn.addEventListener("click", toggleSound);
+toggleBtn.addEventListener("click", toggleSound);
+showSound();
+
+// ---------------------------------------------------------------
+// Small details: lights, cursor, browser tab
+// ---------------------------------------------------------------
+// The light switch flips the whole site between white and black.
+const lightsBtn = document.getElementById("lights");
+let lightsOn = true;
+try { lightsOn = localStorage.getItem("lights") !== "off"; } catch {}
+function showLights() {
+  document.documentElement.classList.toggle("dark", !lightsOn);
+  lightsBtn.setAttribute("aria-pressed", lightsOn);
+}
+lightsBtn.addEventListener("click", () => {
+  lightsOn = !lightsOn;
+  try { localStorage.setItem("lights", lightsOn ? "on" : "off"); } catch {}
+  primeAudio(); sfx("click");
+  showLights();
+});
+showLights();
+
+// A pixel hand for anything you can press.
+(() => {
+  const hand = [
+    "......##........", ".....#ww#.......", ".....#ww#.......", ".....#ww#.......",
+    ".....#ww###.....", ".....#ww#ww###..", ".###.#ww#ww#ww#.", ".#ww##wwwwwwww#.",
+    ".#wwwwwwwwwwww#.", "..#wwwwwwwwwww#.", "..#wwwwwwwwwww#.", "...#wwwwwwwww#..",
+    "...#wwwwwwwww#..", "....#wwwwwww#...", "....#########...", "................"];
+  const c = document.createElement("canvas");
+  c.width = c.height = 32;
+  const x = c.getContext("2d");
+  hand.forEach((row, py) => [...row].forEach((ch, px2) => {
+    if (ch === ".") return;
+    x.fillStyle = ch === "#" ? K : W;
+    x.fillRect(px2 * 2, py * 2, 2, 2);
+  }));
+  document.documentElement.style.setProperty("--hand", `url(${c.toDataURL()}) 13 1, pointer`);
+})();
+
+// The browser tab: a small disc that turns while a section is playing, and the section's name.
+const SITE = document.title, favLink = document.getElementById("favicon");
+const fav = document.createElement("canvas");
+fav.width = fav.height = 16;
+function drawFav(a) {
+  const x = fav.getContext("2d");
+  x.clearRect(0, 0, 16, 16);
+  for (let py = 0; py < 16; py++) {
+    for (let px2 = 0; px2 < 16; px2++) {
+      const dx = px2 - 7.5, dy = py - 7.5, r = Math.hypot(dx, dy);
+      if (r > 8) continue;
+      let c = W;
+      if (r > 7 || r < 1.5) c = K;
+      else if (r < 3) c = G2;
+      else {
+        let t = (Math.atan2(dy, dx) - a) % Math.PI;
+        if (t < 0) t += Math.PI;
+        if (Math.min(t, Math.PI - t) < 0.35) c = G3;
+      }
+      x.fillStyle = c;
+      x.fillRect(px2, py, 1, 1);
+    }
+  }
+  favLink.href = fav.toDataURL();
+}
+drawFav(0.6);
+
+// ---------------------------------------------------------------
+// 4. Drawing loop
+// ---------------------------------------------------------------
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(50, now - last);
+  last = now;
+
+  DISCS.forEach((_, i) => {
+    const target = i === hovered || i === picked || i === loaded || (flight && flight.i === i) ? POP : 0;
+    const step = calm ? POP : dt * 0.07;
+    pops[i] += Math.max(-step, Math.min(step, target - pops[i]));
+  });
+  if (loaded !== null && !flight) angle += dt * 0.004;
+
+  const shown = pops.map(Math.round);
+  g.clearRect(0, 0, canvas.width, canvas.height);
+  drawRack(shown);
+  const inReader = loaded !== null && !flight;
+  drawReader(inReader && !reading ? DISCS[loaded].short : null, reading ? Math.floor(now / 120) % 2 === 0 : inReader);
+  if (flight) {
+    const spot = discSpot(flight.i, flight.p, shown[flight.i]);
+    drawDisc(spot.x, spot.y, flight.p * 5, spot.clip, spot.tilt);
+  } else if (loaded !== null) {
+    drawDisc(WELL.x, WELL.y - 1, angle);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ---------------------------------------------------------------
+// 5. The sequence: pop out -> disc slides out -> into the reader -> content takes over the page
+// ---------------------------------------------------------------
+const speed = () => (calm || skipping ? 0.001 : plays > 0 ? 0.7 : 1);
+
+// Runs fn(t) with t going 0 -> 1 over `ms`. A click anywhere finishes it at once.
+function tween(ms, fn = () => {}) {
+  return new Promise((done) => {
+    const t0 = performance.now();
+    const item = { finish: () => { running.delete(item); fn(1); done(); } };
+    running.add(item);
+    const step = (now) => {
+      if (!running.has(item)) return;
+      const t = Math.min(1, (now - t0) / (ms * speed()));
+      t < 1 ? (fn(t), requestAnimationFrame(step)) : item.finish();
+    };
+    requestAnimationFrame(step);
+  });
+}
+document.addEventListener("click", () => {
+  if (!busy) return;
+  skipping = true;
+  [...running].forEach((r) => r.finish());
+}, true);
+
+async function putBack() {          // the loaded disc returns to its case
+  const i = loaded;
+  stopMusic();
+  picks[i].classList.remove("playing");
+  flight = { i, p: 1 };
+  await tween(550, (t) => (flight.p = 1 - t));
+  flight = null;
+  loaded = null;
+}
+
+// The page has two views:
+//   rack view    - the big rack and reader, for choosing a disc
+//   reading view - the content fills the page, with a slim player bar at the bottom
+const stage = document.getElementById("stage"), hint = document.getElementById("hint");
+const bar = document.getElementById("bar"), nowEl = document.getElementById("now"), timeEl = document.getElementById("time");
+const idleHint = touch ? "Tap a disc, then tap it again to play" : "Pick a disc";
+
+// Section buttons in the player bar: jump straight to another disc
+const jumps = DISCS.map((d, i) => {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.innerHTML = `<span class="no">${d.no}</span><span class="name"> ${d.title}</span>`;
+  el.setAttribute("aria-label", `${d.no} ${d.title}`);
+  el.addEventListener("click", () => { primeAudio(); switchTo(i); });
+  document.getElementById("jumps").append(el);
+  return el;
+});
+
+// Track time in the player bar. It only runs while the music is on.
+let seconds = 0, clockTimer = null;
+const showClock = () => (timeEl.textContent = String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0"));
+function startClock() {
+  seconds = 0;
+  showClock();
+  clearInterval(clockTimer);
+  clockTimer = setInterval(() => { if (soundOn) { seconds++; showClock(); drawFav(seconds * 0.7); } }, 1000);
+}
+
+function showContent(i) {
+  const d = DISCS[i];
+  panel.innerHTML = `
+    <div class="reveal">
+      <div class="meta">Disc ${d.no} / ${d.sub}</div>
+      <h1>${d.title}</h1>${d.html}
+    </div>`;
+  nowEl.textContent = d.title;
+  jumps.forEach((el, k) => el.classList.toggle("on", k === i));
+  document.title = `${d.title} · ${SITE}`;
+  startClock();
+  markPlayed(i);
+  if (d.guestbook) setupGuestbook();
+  scrollTo(0, 0);
+}
+
+async function play(i) {
+  if (busy || loaded === i) return;
+  busy = true;
+  skipping = false;
+  setPicked(null);
+  const d = DISCS[i];
+
+  if (loaded !== null) await putBack();
+  sfx("click");
+  flight = { i, p: 0 };
+  await tween(200);                                    // the case pops out
+  await tween(1300, (t) => (flight.p = t));            // the disc slides out and travels
+  flight = null;
+  loaded = i;
+  sfx("thunk");
+
+  reading = true;
+  sfx("whirr");
+  hint.textContent = `Reading ${d.title}...`;
+  await tween(700);
+  reading = false;
+
+  stage.classList.add("leaving");                      // the rack fades away
+  await tween(350);
+  stage.hidden = true;
+  document.body.classList.add("reading");
+  panel.hidden = false;
+  bar.hidden = false;
+  plays++;
+  startMusic(i);
+  showContent(i);
+  busy = false;
+}
+
+// From the player bar: change disc without going back to the rack.
+function switchTo(i) {
+  if (busy || loaded === null || loaded === i || !available(i)) return;
+  loaded = i;
+  sfx("click");
+  startMusic(i);
+  showContent(i);
+}
+
+// Previous / next disc, wrapping round, skipping the hidden one until it is unlocked.
+function step(dir) {
+  if (loaded === null) return;
+  let i = loaded;
+  do { i = (i + dir + DISCS.length) % DISCS.length; } while (!available(i));
+  switchTo(i);
+}
+
+// Back to the rack; the disc returns to its case.
+async function eject() {
+  if (busy || loaded === null) return;
+  busy = true;
+  skipping = false;
+  sfx("click");
+  stopMusic();
+  clearInterval(clockTimer);
+  document.title = SITE;
+  drawFav(0.6);
+  document.body.classList.remove("reading");
+  panel.hidden = true;
+  bar.hidden = true;
+  panel.innerHTML = "";
+  hint.textContent = idleHint;
+  stage.hidden = false;
+  scrollTo(0, 0);
+  stage.offsetWidth;                                   // lets the fade-in start from invisible
+  stage.classList.remove("leaving");
+  await tween(350);
+  await putBack();
+  if (unlocked() && !revealed) await revealBonus();
+  busy = false;
+}
+
+// Every disc has been played: the shelf stretches one slot wider and the hidden disc slides in.
+async function revealBonus() {
+  await tween(400);
+  sfx("whirr");
+  const from = slots;
+  await tween(900, (t) => (slots = from + (DISCS.length - from) * ease(t)));
+  revealed = true;
+  try { localStorage.setItem("revealed", "yes"); } catch {}
+  pops[BONUS] = POP * 2.5;                             // it starts pulled out, then settles into place
+  refreshLock();
+  sfx("thunk");
+  await tween(450);
+  hint.textContent = "A hidden disc appeared on the shelf.";
+}
+
+document.getElementById("eject").addEventListener("click", eject);
+document.getElementById("prev").addEventListener("click", () => { primeAudio(); step(-1); });
+document.getElementById("next").addEventListener("click", () => { primeAudio(); step(1); });
+hint.textContent = idleHint;
+refreshLock();
+// unlocked on an earlier visit but never seen: show the reveal shortly after the page opens
+if (unlocked() && !revealed) setTimeout(async () => {
+  if (busy || loaded !== null) return;
+  busy = true; skipping = false;
+  await revealBonus();
+  busy = false;
+}, 900);
+
+// ---------------------------------------------------------------
+// 6. The hidden track: the guestbook
+// ---------------------------------------------------------------
+// To make the guestbook real (shared between all visitors), create a Supabase project,
+// run guestbook.sql in its SQL editor, then paste the project URL and the anon public key here.
+// While these are empty the guestbook runs in preview mode and only saves on this device.
+const GUESTBOOK = { url: "https://tjngaepcdqrhtxxhfnqt.supabase.co", key: "sb_publishable_tnzn9PJcfDHheVARODypAQ_0QZtoEdM" };
+
+function setupGuestbook() {
+  const form = document.getElementById("guestForm"), list = document.getElementById("guestList");
+  const status = document.getElementById("guestStatus");
+  const live = GUESTBOOK.url && GUESTBOOK.key;
+  const api = live ? GUESTBOOK.url.replace(/\/$/, "") + "/rest/v1/guestbook" : "";
+  const headers = { apikey: GUESTBOOK.key, Authorization: "Bearer " + GUESTBOOK.key, "Content-Type": "application/json" };
+
+  const local = () => { try { return JSON.parse(localStorage.getItem("guestbook") || "[]"); } catch { return []; } };
+  const show = (entries) => {
+    list.textContent = "";
+    entries.forEach((e) => {
+      const li = document.createElement("li"), who = document.createElement("b"), when = document.createElement("span");
+      who.textContent = e.name;                                    // textContent: visitors' text is never treated as HTML
+      when.textContent = new Date(e.created_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+      li.append(who, when, document.createTextNode(e.message));
+      list.append(li);
+    });
+  };
+
+  async function load() {
+    if (!live) { status.textContent = "Preview mode: notes are only saved on this device for now."; return show(local()); }
+    try {
+      const r = await fetch(api + "?select=name,message,created_at&approved=eq.true&order=created_at.desc&limit=50", { headers });
+      if (!r.ok) throw new Error(r.status);
+      show(await r.json());
+    } catch { status.textContent = "The guestbook could not be loaded right now."; }
+  }
+
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const name = document.getElementById("guestName").value.trim(), message = document.getElementById("guestMessage").value.trim();
+    if (!name || !message) return;
+    if (!live) {
+      const all = [{ name, message, created_at: new Date().toISOString() }, ...local()].slice(0, 50);
+      try { localStorage.setItem("guestbook", JSON.stringify(all)); } catch {}
+      show(all);
+    } else {
+      try {
+        const r = await fetch(api, { method: "POST", headers: { ...headers, Prefer: "return=minimal" }, body: JSON.stringify({ name, message }) });
+        if (!r.ok) throw new Error(r.status);
+        status.textContent = "Thanks for signing.";
+        await load();
+      } catch { status.textContent = "That did not go through. Please try again later."; return; }
+    }
+    sfx("blip");
+    form.reset();
+  });
+  load();
+}
