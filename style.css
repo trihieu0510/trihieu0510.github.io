@@ -100,7 +100,9 @@ button { font: inherit; color: inherit; }
 .panel .tracks li:hover, .panel .tracks li:focus-within { transform: translate(-3px, -5px); border-color: var(--ink); box-shadow: 6px 6px 0 var(--ink); }
 .panel .timeline li:last-child { margin-bottom: 0; }
 .panel .timeline li:first-child { margin-top: -14px; }
-.panel .timeline li::before { content: ""; position: absolute; left: -21px; top: calc(50% - 6px); width: 12px; height: 12px; background: var(--ink); }
+/* the square sits on the line, level with the gap between an entry's title and its description */
+.panel .timeline b { position: relative; }
+.panel .timeline b::before { content: ""; position: absolute; left: -37px; bottom: -8px; width: 12px; height: 12px; background: var(--ink); }
 .panel .timeline .when { display: block; font-size: var(--fs-small); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
 .panel .timeline b { display: block; margin: 2px 0 4px; font-size: var(--fs-title); line-height: 1.3; }
 .panel .timeline small { display: block; margin-top: 8px; font-size: var(--fs-small); line-height: 1.6; color: var(--dim); }
@@ -148,7 +150,7 @@ button { font: inherit; color: inherit; }
   .panel .covers { gap: 12px; }
   .panel .timeline { padding-left: 22px; }
   .panel .timeline li { margin-left: -10px; margin-right: -10px; padding: 12px 8px; }
-  .panel .timeline li::before { left: -21px; }
+  .panel .timeline b::before { left: -29px; }
   .panel .tracks li { margin-left: -10px; margin-right: -10px; padding: 14px 8px; }
   .panel .skills { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .panel .skills dt { line-height: 1.6; margin-top: 14px; }
