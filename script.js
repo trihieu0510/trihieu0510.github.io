@@ -109,7 +109,7 @@ const DISCS = [
     no: "08", title: "Hidden track", short: "?", sub: "You found it", hidden: true, guestbook: true,
     html: `
       <p class="lead">Hi, thanks for making it this far.</p>
-      <p>I hope this website gives you a better idea of me and my personality. It has been my vision ever
+      <p>I hope this website gives you a better idea of me. It has been my vision ever
       since I wanted to make a page that fully expresses who I am. I hope you enjoyed the whole experience,
       and feel free to drop a note underneath :)</p>
       <p>I'm always open to meeting new people and ideas, so feel free to get in touch with me. (Like, fr.)</p>
