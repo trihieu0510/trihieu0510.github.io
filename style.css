@@ -30,7 +30,7 @@ button { font: inherit; color: inherit; }
 
 .top {
   display: flex; justify-content: flex-end; align-items: center; gap: 16px;
-  padding: 24px 32px; font-size: var(--fs-small); font-weight: 700;
+  padding: 14px 32px; font-size: var(--fs-small); font-weight: 700;
 }
 .top .link { font-weight: 400; }
 
@@ -223,6 +223,18 @@ button, a, .pick { cursor: var(--hand, pointer); }
 }
 
 /* Headings and names use a heavier pixel face; everything else uses the lighter one. */
-.top > span, .panel h1, .panel b, .bar .now, .jumps button.on { font-family: "Jersey 25", "DotGothic16", ui-monospace, monospace; font-weight: 400; letter-spacing: .02em; }
+.top > span, .who, .panel h1, .panel b, .bar .now { font-family: "Jersey 25", "DotGothic16", ui-monospace, monospace; font-weight: 400; letter-spacing: .02em; }
 .panel b { font-size: 1.15em; }
 .panel h1 { font-size: calc(var(--fs-h1) * 1.2); }
+
+/* the name above the shelf */
+.who { margin: 0; font-size: var(--fs-title); line-height: 1.2; }
+
+/* phones: the player bar gets two rows, so the section numbers are easy to tap */
+@media (max-width: 760px) {
+  .bar { flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px 6px; }
+  .bar #eject { margin-left: auto; padding: 8px 4px; }
+  .jumps { order: 3; flex: 0 0 100%; flex-wrap: nowrap; justify-content: space-between; gap: 0; }
+  .jumps button { flex: 1; min-height: 38px; padding: 8px 0; text-align: center; }
+  .panel { padding-bottom: 170px; }
+}

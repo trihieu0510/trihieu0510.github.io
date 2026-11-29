@@ -31,19 +31,19 @@ const DISCS = [
     no: "03", title: "Projects", short: "Builds", sub: "The compilation",
     html: `
       <ol class="timeline">
-        <li><span class="when">2026</span><b>Quill</b>
+        <li><span class="when">Jun 2026 to now</span><b>Quill</b>
           An app that helps me write CVs and cover letters.
           <a href="https://quillcv.vercel.app/?demo=1" target="_blank" rel="noopener">Demo</a></li>
-        <li><span class="when">2026</span><b>Job watcher</b>
-          A bot that checks for new internships in Hong Kong every morning and sends them to my Discord.
-          <a href="https://github.com/trihieu0510/hk-job-watcher" target="_blank" rel="noopener">GitHub</a></li>
-        <li><span class="when">2026</span><b>Robot arm</b>
-          A robot arm that listens to what you say and picks things up.
-          <a href="https://github.com/trihieu0510/Summer-Research---VLA-ArmPi-Ultra" target="_blank" rel="noopener">GitHub</a></li>
-        <li><span class="when">2026</span><b>ISA website</b>
+        <li><span class="when">Jun 2026</span><b>ISA website</b>
           The website for CUHK's International Student Association.
           <a href="https://github.com/trihieu0510/isa" target="_blank" rel="noopener">GitHub</a></li>
-        <li><span class="when">2026</span><b>Closing the First Mile</b>
+        <li><span class="when">Jun 2026</span><b>Job watcher</b>
+          A bot that checks for new internships in Hong Kong every morning and sends them to my Discord.
+          <a href="https://github.com/trihieu0510/hk-job-watcher" target="_blank" rel="noopener">GitHub</a></li>
+        <li><span class="when">May to Aug 2026</span><b>Robot arm</b>
+          A robot arm that listens to what you say and picks things up.
+          <a href="https://github.com/trihieu0510/Summer-Research---VLA-ArmPi-Ultra" target="_blank" rel="noopener">GitHub</a></li>
+        <li><span class="when">Mar 2026</span><b>Closing the First Mile</b>
           A map of where Hong Kong could put more recycling bins. Made for CUHK DataHack.
           <a href="https://github.com/trihieu0510/Data-web-final" target="_blank" rel="noopener">GitHub</a></li>
       </ol>`
@@ -412,7 +412,7 @@ function setPicked(i) {
 function layout() {
   const s = innerWidth >= 620 && innerHeight >= 780 ? 3 : 2;   // screen pixels per art pixel
   scene.style.setProperty("--s", s);
-  scene.style.zoom = Math.min(1, (innerWidth - 16) / (canvas.width * s));   // shrink to fit narrow phones
+  scene.style.zoom = Math.min(1, (Math.min(innerWidth, screen.width || innerWidth) - 8) / (canvas.width * s));   // shrink to fit narrow phones
   picks.forEach((el, j) => {
     el.style.left = (caseX(j) - 2) * s + "px";
     el.style.width = PITCH * s + "px";
@@ -802,16 +802,18 @@ async function play(i) {
   plays++;
   startMusic(i);
   showContent(i);
+  setAddress(i);
   busy = false;
 }
 
 // From the player bar: change disc without going back to the rack.
-function switchTo(i) {
+function switchTo(i, record = true) {
   if (busy || loaded === null || loaded === i || !available(i)) return;
   loaded = i;
   sfx("click");
   startMusic(i);
   showContent(i);
+  if (record) setAddress(i);
 }
 
 // Previous / next disc, wrapping round, skipping the hidden one until it is unlocked.
@@ -823,10 +825,11 @@ function step(dir) {
 }
 
 // Back to the rack; the disc returns to its case.
-async function eject() {
+async function eject(record = true) {
   if (busy || loaded === null) return;
   busy = true;
   skipping = false;
+  if (record) setAddress(null);
   sfx("click");
   stopMusic();
   clearInterval(clockTimer);
@@ -862,11 +865,46 @@ async function revealBonus() {
   hint.textContent = "A hidden disc appeared on the shelf.";
 }
 
-document.getElementById("eject").addEventListener("click", eject);
+document.getElementById("eject").addEventListener("click", () => eject());
 document.getElementById("prev").addEventListener("click", () => { primeAudio(); step(-1); });
 document.getElementById("next").addEventListener("click", () => { primeAudio(); step(1); });
 hint.textContent = idleHint;
 refreshLock();
+
+// Each section has its own address (for example .../#projects), so a link can point straight
+// at one, and the browser's Back and Forward buttons move between the shelf and the sections.
+const slug = (i) => DISCS[i].title.toLowerCase().replace(/[^a-z]+/g, "-");
+function sectionInAddress() {
+  const i = DISCS.findIndex((_, k) => slug(k) === location.hash.slice(1));
+  return i >= 0 && available(i) ? i : null;
+}
+function setAddress(i) {
+  const want = i === null ? "" : "#" + slug(i);
+  if (location.hash === want) return;
+  try { history.pushState(null, "", want || location.pathname + location.search); } catch {}
+}
+// Open a section straight away, with no animation: used for links and for Back / Forward.
+function openDirect(i) {
+  loaded = i;
+  setPicked(null);
+  stage.classList.add("leaving");
+  stage.hidden = true;
+  document.body.classList.add("reading");
+  panel.hidden = false;
+  bar.hidden = false;
+  plays++;
+  startMusic(i);
+  showContent(i);
+}
+function followAddress() {
+  if (busy) return;
+  const i = sectionInAddress();
+  if (i === null) { if (loaded !== null) eject(false); }
+  else if (loaded === null) openDirect(i);
+  else switchTo(i, false);
+}
+addEventListener("popstate", followAddress);
+if (sectionInAddress() !== null) openDirect(sectionInAddress());
 // unlocked on an earlier visit but never seen: show the reveal shortly after the page opens
 if (unlocked() && !revealed) setTimeout(async () => {
   if (busy || loaded !== null) return;
