@@ -359,43 +359,42 @@ function cable(x0, y0, x1, y1, x2, y2, x3, y3, thick = 2) {
   for (let k = 0; k <= 120; k++) {
     const t = k / 120, u = 1 - t;
     px(Math.round(u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3),
-       Math.round(u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3), thick, thick, K);
+       Math.round(u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3), thick, thick, G3);
   }
 }
 
 // A pair of in-ear monitors on the table next to the player, plugged in through a small DAC.
 // The long cable makes a loop before it reaches the earpieces.
 const IEM = [
-  "......#####...",
-  "....#########.",
-  "...##aaa######",
-  "..##as########",
-  "..##a#########",
-  "..############",
-  "..############",
-  "..###########.",
-  "..##########..",
-  "...#nn#####...",
-  "..#tttt#......",
-  "..#tttt#......",
-  "...#tt#.......",
-  "....##........"
+  "........######....",
+  "......##wwwwww##..",
+  ".....#wwwwwwwwww#.",
+  ".##.#wwwwwwwwwwww#",
+  "#tt##wwwwwwwwwwww#",
+  "#ttnnwwwwwwwwwwww#",
+  "#tt##wwwwwwwwwwgg#",
+  ".##.#wwwwwwwwwggg#",
+  ".....#wwwwwwgggg#.",
+  "......##gggggg##..",
+  "........######...."
 ];
+const RED = "#e5332a";            // the one coloured pixel on the page: the DAC's light
 function drawEarphones() {
-  const ink = { "#": K, a: G3, s: W, n: G4, t: G1 };
+  const ink = { "#": K, w: W, g: G2, n: G4, t: G3 };
   px(113, RY + 6, 2, 4, K);                                            // socket on the side of the player
-  cable(115, RY + 7, 120, RY + 7, 118, RY + 15, 125, RY + 15);         // player -> DAC
-  cable(146, RY + 10, 162, RY + 12, 188, RY + 12, 188, RY - 4);        // out of the DAC and up
+  cable(115, RY + 7, 120, RY + 7, 117, RY + 15, 122, RY + 15);         // player -> DAC
+  cable(147, RY + 11, 162, RY + 12, 188, RY + 12, 188, RY - 4);        // out of the DAC and up
   cable(188, RY - 4, 188, RY - 18, 160, RY - 16, 162, RY);             // the loop
   cable(162, RY, 164, RY + 16, 187, RY + 18, 185, RY + 30);
   cable(185, RY + 30, 183, RY + 42, 170, RY + 38, 162, RY + 34);       // back towards the player
-  box(124, RY + 12, 16, 6, 6, G1, W, G2);                              // the DAC
-  px(126, RY + 14, 2, 2, K); px(130, RY + 15, 7, 1, G3);
-  cable(160, RY + 33, 150, RY + 28, 140, RY + 20, 134, RY + 27);       // to the left earpiece
-  cable(160, RY + 36, 162, RY + 46, 154, RY + 34, 152, RY + 41);       // to the right earpiece
-  px(158, RY + 32, 5, 5, K);                                           // splitter
-  sprite(IEM, 124, RY + 28, ink);
-  sprite(IEM, 142, RY + 42, ink);
+  box(122, RY + 13, 22, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
+  px(128, RY + 15, 12, 1, G3);
+  px(124, RY + 15, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
+  cable(159, RY + 33, 152, RY + 31, 146, RY + 29, 139, RY + 30);       // to the first earpiece
+  cable(160, RY + 36, 164, RY + 44, 160, RY + 47, 153, RY + 46);       // to the second earpiece
+  px(158, RY + 32, 5, 5, G4);                                          // splitter
+  sprite(IEM, 122, RY + 26, ink);                                      // both lie flat, ear tips pointing left
+  sprite(IEM, 136, RY + 42, ink);
 }
 
 // The CD player: a top-loading deck with a platter, a display, transport buttons and a volume knob.
