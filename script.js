@@ -507,7 +507,7 @@ function drum(cx, cy, R, T, side, face, flip = false) {
 }
 
 function drawHeadphones() {
-  const LX = 161, RX2 = 211, HY = RY + 50, PAD = 12, DEEP = 8;   // the far end of each pad (left pad: its left; right pad: its right); the table under them; pad radius and thickness; hub radius
+  const LX = 170, RX2 = 198, HY = RY + 50, PAD = 12, DEEP = 7, HUB = 4;   // the inner end of each pad (left pad: its right; right pad: its left); the table under them; pad radius and thickness; hub radius
   const cy = HY - PAD;
   // the plug, pushed right into the side of the player: socket, black body, then the wire to the DAC
   px(113, RY + 3, 1, 9, K);
@@ -518,8 +518,6 @@ function drawHeadphones() {
         [136, RY + 28, 100, RY + 29, 62, RY + 25, 32, RY + 30],        // all the way along the front of the player,
         [32, RY + 30, 6, RY + 34, 8, RY + 52, 36, RY + 50],            // round in a turn,
         [36, RY + 50, 70, RY + 48, 100, RY + 57, 128, RY + 54]);       // and back to where it splits in two
-  cable([128, RY + 54, 140, RY + 53, 152, RY + 58, 160, RY + 52],      // one wire to the left pad: it comes up under the pad
-        [160, RY + 52, 163, RY + 48, 162, RY + 42, 159, RY + 38]);     // to where the strip is fixed, behind the foam
   px(127, RY + 53, 3, 3, line());
   box(132, RY + 16, 22, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
   px(138, RY + 18, 12, 1, G3);
@@ -527,28 +525,34 @@ function drawHeadphones() {
 
   // the metal strip: from the hub of the left pad, round the back, to the hub of the right pad.
   // It is a horseshoe: widest in the middle, with both ends bending inwards to the pads.
-  const x0 = LX - 2, x1 = RX2 + 2, mid = (x0 + x1) / 2, half = (x1 - x0) / 2, strip = [];
+  const x0 = LX - DEEP - 1, x1 = RX2 + DEEP + 1, mid = (x0 + x1) / 2, half = (x1 - x0) / 2, strip = [];
   const BEND = 0.85, wide = half / Math.cos(BEND), deep = 80 / (1 + Math.sin(BEND));
   for (let k = 0; k <= 320; k++) {
     const a = -BEND + (Math.PI + 2 * BEND) * k / 320, back = deep * (Math.sin(a) + Math.sin(BEND));
     strip.push([Math.round(mid - wide * Math.cos(a) + back * F), Math.round(cy - back * F), k]);
   }
-  const metal = (from) => {
+  const metal = (part) => {
     const arm = (k) => k < 80 || k > 240;                              // the lower part at each end is an arm; the top is a bare, thinner strip
-    strip.forEach(([x, y, k]) => { if (k >= from && !arm(k)) px(x, y, 2, 2, line()); });
-    strip.forEach(([x, y, k]) => { if (k >= from && arm(k)) px(x - 1, y - 1, 3, 3, line()); });     // arms: an edge
-    strip.forEach(([x, y, k]) => { if (k >= from && arm(k)) px(x, y, 1, 1, lineCore()); });              // round a core of the other colour
+    strip.forEach(([x, y, k]) => { if (part(k) && !arm(k)) px(x, y, 2, 2, line()); });
+    strip.forEach(([x, y, k]) => { if (part(k) && arm(k)) px(x - 1, y - 1, 3, 3, line()); });     // arms: an edge
+    strip.forEach(([x, y, k]) => { if (part(k) && arm(k)) px(x, y, 1, 1, lineCore()); });              // round a core of the other colour
   };
-  metal(0);
+  metal(() => true);
 
-  // Thick white foam pads, mirror images of each other, so both round faces look in towards the middle.
-  // The band and the wires meet each pad on its far (outer) side, hidden behind the foam.
-  const foamSide = (sy) => (sy > PAD * 0.35 ? G2 : sy > -PAD * 0.3 ? G1 : W), foamFace = () => W;
-  cable([RX2 + 2, cy, 213, RY + 44, 211, RY + 48, 208, RY + 52],              // the wire from behind the right pad comes out under it,
-        [208, RY + 52, 204, RY + 59, 190, RY + 58, 176, RY + 58],             // takes a loose run along the front
-        [176, RY + 58, 160, RY + 59, 144, RY + 59, 128, RY + 54]);            // and comes back to where the two join
-  drum(LX, cy, PAD, DEEP, foamSide, foamFace);
-  drum(RX2, cy, PAD, DEEP, foamSide, foamFace, true);
+  // White foam pads, mirror images of each other and toed in, so you see the outer side of each one:
+  // a round face with a small grey hub in the middle, where the band and the wire are fixed.
+  const foamSide = (sy) => (sy > PAD * 0.35 ? G2 : sy > -PAD * 0.3 ? G1 : W), foamFace = () => W, hubColour = () => G4;
+  drum(LX, cy, PAD, DEEP, foamSide, foamFace, true);
+  drum(RX2, cy, PAD, DEEP, foamSide, foamFace);
+  metal((k) => k < 60 || k > 260);                                     // the ends of the band lie over the pads
+  cable([128, RY + 54, 140, RY + 55, 152, RY + 59, 166, RY + 58],             // one wire runs along the front,
+        [166, RY + 58, 180, RY + 57, 186, RY + 52, 180, RY + 47],             // comes up between the pads
+        [180, RY + 47, 175, RY + 44, 168, RY + 41, 162, RY + 38]);            // and across to the left hub, in the line of the band
+  cable([128, RY + 54, 146, RY + 59, 172, RY + 60, 184, RY + 58],             // the other does the same
+        [184, RY + 58, 194, RY + 56, 184, RY + 46, 190, RY + 42],
+        [190, RY + 42, 194, RY + 40, 200, RY + 39, 206, RY + 38]);            // to the right hub
+  drum(LX - DEEP, cy, HUB, 2, hubColour, hubColour, true);
+  drum(RX2 + DEEP, cy, HUB, 2, hubColour, hubColour);
 }
 
 // The CD player: a top-loading deck with a platter, a display, transport buttons and a volume knob.
