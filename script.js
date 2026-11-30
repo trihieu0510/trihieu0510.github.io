@@ -329,8 +329,8 @@ function drawCase(j, pop) {
   const d = DISCS[j], st = d.hidden ? HIDDEN_SPINE : SPINES[j % SPINES.length];
   const x = caseX(j) - pop, y = Y0 + pop, in0 = y + 4, in1 = y + SH - 4;      // the paper runs from in0 to in1
   const last = j + 1 >= DISCS.length || !onShelf(j + 1);
-  // the top always shows a little; the side only where nothing stands next to it, or when the case is pulled out
-  box(x, y, SW, SH, D, st.paper, G1, G2, 2 + pop, pop || last ? 3 + pop : 0);
+  // the top always shows a little; the side shows only as far as the case is pulled out, so it stops at the next case
+  box(x, y, SW, SH, D, st.paper, G1, G2, 2 + pop, last ? 3 + pop : pop);
   px(x + 1, y + 1, SW - 2, 2, W); px(x + 1, y + 3, SW - 2, 1, G3);            // clear plastic ends
   px(x + 1, in1 + 1, SW - 2, 2, W); px(x + 1, in1, SW - 2, 1, G3);
   px(x + 3, y + 1, 1, 2, G2); px(x + SW - 4, y + 1, 1, 2, G2);                // the little teeth that hold the paper
