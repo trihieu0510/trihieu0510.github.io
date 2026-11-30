@@ -217,8 +217,8 @@ const W = "#ffffff", K = "#111111", G1 = "#ececec", G2 = "#d2d2d2", G3 = "#a3a3a
 const F = 0.35;                 // how much depth is squashed on screen
 const D = 32;                   // on-screen depth of a case / the reader
 const X0 = 50, Y0 = 42;         // top-left corner of the first case
-const SW = 10, SH = 92;         // case spine: width, height (cases stand upright)
-const PITCH = 13;               // distance between cases
+const SW = 12, SH = 92;         // case spine: width, height (cases stand upright)
+const PITCH = 11;               // distance between cases: they stand tight together, sharing an edge
 const POP = 8;                  // how far a case pops out
 const DISC_R = 39;
 const RX = 5, RY = 184, RW = 104, RH = 20;          // reader
@@ -309,32 +309,45 @@ const text = (str, x, y, c) => glyphs(str, (n, col, row) => px(x + n * 4 + col, 
 // Every case has its own spine, like a collection built up over time.
 //   paper / ink: the two colours    short: how much lower than a standard case it stands
 //   rule, band, edge, low: small design differences (see drawCase)
+// The spines of seven music albums. Every jewel case is the same size; only the paper inside differs.
+//   paper / ink: the two colours     tab: how the track number is shown ("block" = on a solid block, "plain" = just digits)
+//   low: number at the bottom instead of the top     rule, band, stripes, dots: small decorations
 const SPINES = [
-  { paper: W,  ink: K },                          // plain white, black number tab
-  { paper: G1, ink: K, rule: true },              // off-white with a thin rule under the number
-  { paper: G4, ink: W, short: 2 },                // dark grey, slightly shorter
-  { paper: W,  ink: K, band: true },              // white with a solid black band near the bottom
-  { paper: G2, ink: K, short: 3 },                // mid grey, the shortest
-  { paper: W,  ink: K, edge: true },              // white with a dotted edge
-  { paper: G1, ink: K, low: true, short: 1 }      // number at the bottom instead of the top
+  { paper: W,  ink: K, tab: "block" },
+  { paper: K,  ink: W, tab: "plain", stripes: true },
+  { paper: G2, ink: K, tab: "block", low: true },
+  { paper: W,  ink: K, tab: "plain", rule: true, band: true },
+  { paper: G4, ink: W, tab: "block" },
+  { paper: W,  ink: K, tab: "block", low: true, dots: true },
+  { paper: G1, ink: K, tab: "plain", rule: true, stripes: true }
 ];
-const HIDDEN_SPINE = { paper: K, ink: W };        // the hidden disc is solid black
+const HIDDEN_SPINE = { paper: K, ink: W, tab: "plain" };   // the hidden disc is solid black
 
-// One upright case: number tab, name running down the spine, and its own decoration.
+// One jewel case seen from its spine: clear plastic at the top and bottom, and in between a strip
+// of paper with the track number and the name running down it.
 function drawCase(j, pop) {
   const d = DISCS[j], st = d.hidden ? HIDDEN_SPINE : SPINES[j % SPINES.length];
-  const short = st.short || 0, h = SH - short;
-  const x = caseX(j) - pop, y = Y0 + pop + short;
-  // only the strips of the top and side that stick out past the shelf and the next case show
-  box(x, y, SW, h, D, st.paper, G1, G2, 2 + short + pop, 3 + pop);
-  const tabY = st.low ? y + h - 10 : y + 1;
-  px(x + 1, tabY, SW - 2, 9, st.ink);                    // number tab
-  text(d.no, x + 2, tabY + 2, st.paper);
-  const nameY = st.low ? y + 5 : y + 15;
-  glyphs(d.short, (n, col, row) => px(x + 2 + (4 - row), nameY + n * 4 + col, 1, 1, st.ink));   // name, top to bottom
-  if (st.rule) px(x + 1, y + 11, SW - 2, 1, st.ink);
-  if (st.edge) for (let k = 12; k < h - 2; k += 2) px(x + SW - 2, y + k, 1, 1, st.ink);
-  if (st.band) px(x + 1, y + h - 18, SW - 2, 10, st.ink);
+  const x = caseX(j) - pop, y = Y0 + pop, in0 = y + 4, in1 = y + SH - 4;      // the paper runs from in0 to in1
+  const last = j + 1 >= DISCS.length || !onShelf(j + 1);
+  // the top always shows a little; the side only where nothing stands next to it, or when the case is pulled out
+  box(x, y, SW, SH, D, st.paper, G1, G2, 2 + pop, pop || last ? 3 + pop : 0);
+  px(x + 1, y + 1, SW - 2, 2, W); px(x + 1, y + 3, SW - 2, 1, G3);            // clear plastic ends
+  px(x + 1, in1 + 1, SW - 2, 2, W); px(x + 1, in1, SW - 2, 1, G3);
+  px(x + 3, y + 1, 1, 2, G2); px(x + SW - 4, y + 1, 1, 2, G2);                // the little teeth that hold the paper
+  px(x + 3, in1 + 1, 1, 2, G2); px(x + SW - 4, in1 + 1, 1, 2, G2);
+
+  const tabY = st.low ? in1 - 9 : in0;                                        // track number
+  if (st.tab === "block") px(x + 1, tabY, SW - 2, 9, st.ink);
+  text(d.no, x + 3, tabY + 2, st.tab === "block" ? st.paper : st.ink);
+  if (st.rule) px(x + 1, st.low ? tabY - 2 : tabY + 10, SW - 2, 1, st.ink);
+
+  const nameY = st.low ? in0 + 4 : in0 + 14;                                  // name, top to bottom
+  glyphs(d.short, (n, col, row) => px(x + 3 + (4 - row), nameY + n * 4 + col, 1, 1, st.ink));
+
+  const far = st.low ? in0 + 44 : in1 - 14;                                   // decorations sit at the other end
+  if (st.band) px(x + 1, far, SW - 2, 8, st.ink);
+  if (st.stripes) { px(x + 1, far + 8, SW - 2, 1, st.ink); px(x + 1, far + 10, SW - 2, 1, st.ink); }
+  if (st.dots) for (let k = 0; k < 4; k++) px(x + 3 + k * 2, far + 2, 1, 1, st.ink);
 }
 
 // The shelf: a box open at the front, with the cases standing side by side.
@@ -391,12 +404,11 @@ function drum(cx, cy, R, T, side, face) {
 function drawHeadphones() {
   const LX = 166, RX2 = 211, HY = RY + 50, PAD = 9, DEEP = 4, HUB = 3;    // left end of each pad; the table under them; pad radius and thickness; hub radius
   const cy = HY - PAD;
-  // the plug in the side of the player: socket, metal tip, black body, then the wire to the DAC
-  px(113, RY + 4, 1, 7, K);
-  px(114, RY + 6, 4, 3, K); px(114, RY + 7, 4, 1, G2);
-  px(118, RY + 4, 7, 7, K); px(119, RY + 5, 5, 1, G4);
-  px(125, RY + 6, 2, 3, G4);
-  cable([127, RY + 7, 132, RY + 7, 127, RY + 18, 132, RY + 18]);
+  // the plug, pushed right into the side of the player: socket, black body, then the wire to the DAC
+  px(113, RY + 3, 1, 9, K);
+  px(114, RY + 4, 7, 7, K); px(115, RY + 5, 5, 1, G4);
+  px(121, RY + 6, 2, 3, G4);
+  cable([123, RY + 7, 130, RY + 7, 126, RY + 18, 132, RY + 18]);
   cable([157, RY + 14, 166, RY + 17, 156, RY + 28, 136, RY + 28],      // out of the DAC, back under it,
         [136, RY + 28, 100, RY + 29, 62, RY + 25, 32, RY + 30],        // all the way along the front of the player,
         [32, RY + 30, 6, RY + 34, 8, RY + 52, 36, RY + 50],            // round in a turn,
