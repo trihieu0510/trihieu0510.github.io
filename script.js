@@ -508,8 +508,9 @@ const RED = "#e5332a";            // the one coloured pixel on the page: the DAC
 // (cx, cy) is the middle of its far end, R its radius, T its thickness;
 // side(sy) and face(r, sx, sy) give the colours of the curved side and of the round end.
 // Normally the round end you see is on the right; with flip it is on the left (a mirror image).
-function drum(cx, cy, R, T, side, face, flip = false) {
-  const where = (sx, sy) => Math.hypot(sx, sy + sx * 0.1);              // distance from the middle of a disc
+function drum(cx, cy, R, T, side, face, flip = false, turn = 1) {
+  // turn: 1 = the round end faces you squarely; smaller = it is turned away and looks like a narrower oval
+  const where = (sx, sy) => Math.hypot(sx / turn, sy + sx * 0.1);       // distance from the middle of a disc
   const slice = (sx, sy) => { for (let d = T; d >= 0; d--) if (where(sx - d, sy) <= R) return d; return -1; };
   const reach = R + 2, tall = Math.ceil(R * 1.1) + 2;
   for (let sy = -tall; sy <= tall; sy++) for (let sx = -reach; sx <= reach + T; sx++) {
@@ -522,7 +523,7 @@ function drum(cx, cy, R, T, side, face, flip = false) {
 }
 
 function drawHeadphones() {
-  const LX = 169, RX2 = 202, HY = RY + 50, PAD = 12, DEEP = 7, THIN = 2, HUB = 4;   // the inner end of each pad (left pad: its right; right pad: its left); the table under them; pad radius and thickness; hub radius
+  const LX = 176, RX2 = 202, HY = RY + 50, PAD = 12, DEEP = 7, THIN = 9, HUB = 4;   // the inner end of each pad (left pad: its right; right pad: its left); the table under them; pad radius and thickness; hub radius
   const cy = HY - PAD;
   // the plug, pushed right into the side of the player: socket, black body, then the wire to the DAC
   px(113, RY + 3, 1, 9, K);
@@ -543,8 +544,8 @@ function drawHeadphones() {
   // each is [start, pull, pull, end] and they share their directions where they meet, so there are no corners.
   const hl = LX - THIN - 1, hr = RX2 + DEEP + 1;                       // the two hubs
   const curves = [
-    [[hl, cy], [hl - 6, cy], [hl - 10, cy - 3], [hl - 10, cy - 10]],                      // out of the left hub and round, to head up
-    [[hl - 10, cy - 10], [hl - 10, cy - 31], [hl + 2, cy - 42], [hl + 24, cy - 42]],      // up the left side and over to the top
+    [[hl, cy], [hl - 5, cy], [hl - 9, cy - 3], [hl - 9, cy - 10]],                        // out of the left hub and round, to head up
+    [[hl - 9, cy - 10], [hl - 9, cy - 31], [hl + 2, cy - 42], [hl + 24, cy - 42]],        // up the left side and over to the top
     [[hl + 24, cy - 42], [hl + 52, cy - 42], [hl + 73, cy - 41], [hl + 73, cy - 24]],     // along the top and round to the right side
     [[hl + 73, cy - 24], [hl + 73, cy - 7], [hl + 62, cy], [hr, cy]]                      // down the right side and in to the right hub
   ];
@@ -565,7 +566,7 @@ function drawHeadphones() {
   // White foam pads, mirror images of each other and toed in, so you see the outer side of each one:
   // a round face with a small grey hub in the middle, where the band and the wire are fixed.
   const foamSide = (sy) => (sy > PAD * 0.35 ? G2 : sy > -PAD * 0.3 ? G1 : W), foamFace = () => W, hubColour = () => G4;
-  drum(LX, cy, PAD, THIN, foamSide, foamFace, true);                   // the left pad is nearly face-on, so it looks thin
+  drum(LX, cy, PAD, THIN, foamSide, foamFace, true, 0.55);             // the left pad is turned in less: a narrow oval face and more of its foam edge
   drum(RX2, cy, PAD, DEEP, foamSide, foamFace);
   metal((k) => k < 70 || k > 250);                                     // the ends of the band lie over the pads
   cable([128, RY + 54, 142, RY + 56, 164, RY + 59, 166, RY + 52],             // one wire runs along the front
@@ -573,7 +574,7 @@ function drawHeadphones() {
   cable([128, RY + 54, 146, RY + 59, 176, RY + 59, 188, RY + 58],             // the other does the same
         [188, RY + 58, 198, RY + 56, 189, RY + 46, 195, RY + 42],
         [195, RY + 42, 199, RY + 40, 204, RY + 39, 209, RY + 38]);            // to the right hub
-  drum(LX - THIN, cy, HUB, 2, hubColour, hubColour, true);
+  drum(LX - THIN, cy, HUB, 2, hubColour, hubColour, true, 0.55);
   drum(RX2 + DEEP, cy, HUB, 2, hubColour, hubColour);
 }
 
