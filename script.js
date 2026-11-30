@@ -2,6 +2,63 @@
 // 1. YOUR CONTENT — each disc is one section of the site.
 //    `title` is the full name; `short` is the one word printed on the case.
 // ---------------------------------------------------------------
+// Small pixel icons for the contact page. Each row of text is one row of pixels (# = ink).
+const ICONS = {
+  mail: [
+    "...............",
+    "###############",
+    "##...........##",
+    "#.#.........#.#",
+    "#..#.......#..#",
+    "#...#.....#...#",
+    "#....#...#....#",
+    "#.....#.#.....#",
+    "#......#......#",
+    "#.............#",
+    "#.............#",
+    "###############",
+    "..............."
+  ],
+  github: [
+    ".##.........##.",
+    ".###.......###.",
+    ".#############.",
+    "###############",
+    "###############",
+    "###..#####..###",
+    "###..#####..###",
+    "###############",
+    "###############",
+    ".#############.",
+    "..###########..",
+    "....#######....",
+    "..............."
+  ],
+  linkedin: [
+    ".#############.",
+    "###############",
+    "###############",
+    "###..##########",
+    "###..##########",
+    "###############",
+    "###..#......###",
+    "###..#..##..###",
+    "###..#..##..###",
+    "###..#..##..###",
+    "###..#..##..###",
+    "###############",
+    ".#############."
+  ]
+};
+function icon(name, label) {
+  const rows = ICONS[name];
+  let rects = "";
+  rows.forEach((row, y) => {
+    for (const m of row.matchAll(/#+/g)) rects += `<rect x="${m.index}" y="${y}" width="${m[0].length}" height="1"/>`;
+  });
+  return `<span class="ico"><svg viewBox="0 0 ${rows[0].length} ${rows.length}" role="img" aria-label="${label}" shape-rendering="crispEdges" fill="currentColor">${rects}</svg></span>`;
+}
+
 const DISCS = [
   {
     no: "01", title: "About me", short: "About", sub: "The debut album",
@@ -32,7 +89,7 @@ const DISCS = [
     html: `
       <ol class="timeline">
         <li><span class="when">Jun 2026 to now</span><b>Quill</b>
-          An app that helps me write CVs and cover letters.
+          Everything I need to find an internship, in one place. It finds jobs, tracks my applications, writes my CVs and cover letters, and helps me prepare for interviews.
           <a href="https://quillcv.vercel.app/?demo=1" target="_blank" rel="noopener">Demo</a></li>
         <li><span class="when">Jun 2026</span><b>ISA website</b>
           The website for CUHK's International Student Association.
@@ -98,10 +155,10 @@ const DISCS = [
   {
     no: "07", title: "Contact", short: "Hello", sub: "The single",
     html: `
-      <ul class="rows">
-        <li><span>Email</span><div><a href="mailto:ngtrihieu2007@gmail.com">ngtrihieu2007@gmail.com</a></div></li>
-        <li><span>GitHub</span><div><a href="https://github.com/trihieu0510" target="_blank" rel="noopener">github.com/trihieu0510</a></div></li>
-        <li><span>LinkedIn</span><div><a href="https://www.linkedin.com/in/nguyentrihieu/" target="_blank" rel="noopener">linkedin.com/in/nguyentrihieu</a></div></li>
+      <ul class="rows contact">
+        <li>${icon("mail", "Email")}<div><a href="mailto:ngtrihieu2007@gmail.com">ngtrihieu2007@gmail.com</a></div></li>
+        <li>${icon("github", "GitHub")}<div><a href="https://github.com/trihieu0510" target="_blank" rel="noopener">github.com/trihieu0510</a></div></li>
+        <li>${icon("linkedin", "LinkedIn")}<div><a href="https://www.linkedin.com/in/nguyentrihieu/" target="_blank" rel="noopener">linkedin.com/in/nguyentrihieu</a></div></li>
       </ul>`
   },
   {

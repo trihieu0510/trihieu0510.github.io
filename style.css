@@ -238,3 +238,8 @@ button, a, .pick { cursor: var(--hand, pointer); }
   .jumps button { flex: 1; min-height: 38px; padding: 8px 0; text-align: center; }
   .panel { padding-bottom: 170px; }
 }
+
+/* contact: a pixel icon in front of each address */
+.panel .contact li { flex-direction: row; align-items: center; gap: 24px; }
+.panel .contact .ico { width: 45px; line-height: 0; color: var(--ink); }
+.panel .contact .ico svg { display: block; width: 45px; height: 39px; }
