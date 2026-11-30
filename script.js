@@ -513,26 +513,26 @@ function drawHeadphones() {
   px(113, RY + 3, 1, 9, K);
   px(114, RY + 4, 7, 7, K); px(115, RY + 5, 5, 1, G4);
   px(121, RY + 6, 2, 3, G4);
-  cable([123, RY + 7, 133, RY + 8, 136, RY + 18, 130, RY + 21]);       // down to the DAC, which sits just in front
-  cable([145, RY + 23, 153, RY + 26, 148, RY + 35, 132, RY + 34],      // out of the DAC, back under it,
-        [132, RY + 34, 100, RY + 34, 62, RY + 28, 32, RY + 32],        // all the way along the front of the player,
-        [32, RY + 32, 6, RY + 35, 8, RY + 52, 36, RY + 50],            // round in a turn,
+  cable([123, RY + 7, 128, RY + 8, 118, RY + 16, 124, RY + 18]);       // into the near end of the DAC
+  cable([147, RY + 16, 152, RY + 19, 150, RY + 28, 136, RY + 29],      // out of its far end, curving back,
+        [136, RY + 29, 100, RY + 30, 62, RY + 26, 32, RY + 31],        // all the way along the front of the player,
+        [32, RY + 31, 6, RY + 35, 8, RY + 52, 36, RY + 50],            // round in a turn,
         [36, RY + 50, 70, RY + 48, 100, RY + 57, 128, RY + 54]);       // and back to where it splits in two
   px(127, RY + 53, 3, 3, line());
-  box(118, RY + 24, 22, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
-  px(124, RY + 26, 12, 1, G3);
-  px(120, RY + 26, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
+  box(123, RY + 16, 20, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
+  px(129, RY + 18, 10, 1, G3);
+  px(125, RY + 18, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
 
   // the metal strip: a horseshoe from the hub of the left pad, round the back, to the hub of the right pad.
-  // It swings out past each pad and hooks back in to the hub. The shape is a smooth curve through these points.
+  // A tall arch with fairly straight sides: it runs up past each pad and hooks back in to the hub. The shape is a smooth curve through these points.
   const hl = LX - DEEP - 1, hr = RX2 + DEEP + 1;                       // the two hubs
-  const pts = [[hl, cy], [hl - 9, cy - 3], [hl - 14, cy - 11], [hl - 7, cy - 21], [hl + 13, cy - 29], [hl + 39, cy - 32],
-               [hl + 63, cy - 29], [hl + 76, cy - 19], [hl + 75, cy - 8], [hl + 63, cy - 2], [hr, cy]];
+  const pts = [[hl, cy], [hl - 9, cy - 2], [hl - 14, cy - 10], [hl - 13, cy - 24], [hl - 5, cy - 37], [hl + 10, cy - 44],
+               [hl + 34, cy - 44], [hl + 50, cy - 38], [hl + 59, cy - 24], [hl + 60, cy - 10], [hl + 54, cy - 2], [hr, cy]];
   const strip = [], at = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))];
   for (let i = 0; i < pts.length - 1; i++) for (let j = 0; j < 40; j++) {
     const t = j / 40, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
     const smooth = (n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t * t + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t * t * t);
-    strip.push([Math.round(smooth(0)), Math.round(smooth(1)), strip.length * 320 / 400]);
+    strip.push([Math.round(smooth(0)), Math.round(smooth(1)), strip.length * 320 / (40 * (pts.length - 1))]);
   }
   const metal = (part) => {
     const arm = (k) => k < 80 || k > 240;                              // the lower part at each end is an arm; the top is a bare, thinner strip
