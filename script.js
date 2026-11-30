@@ -540,13 +540,17 @@ function drawHeadphones() {
 
   // The metal strip lies flat on the table: a round loop from the hub of the left pad, away from you, and back
   // to the hub of the right pad. It is worked out on the table top (across, back) and then drawn in perspective:
-  // straight back from the left hub, one big rounded curve, and a short hook in to the right hub.
+  // an arm up from the left hub, one big rounded curve, and a short hook in to the right hub.
   const hl = LX - THIN - 1, hr = RX2 + DEEP + 1;                       // the two hubs
-  const OUT_L = 6, OUT_R = 15, HOOK = 24, ROUND = 80;                  // how far the loop stands out from the hubs; hook depth; depth of the curve
+  const OUT_L = 14, OUT_R = 15, RISE = 50, HOOK = 24, ROUND = 70;      // how far the loop stands out from the hubs; depth of the left arm and of the right hook; depth of the curve
   const flat = [];
-  for (let j = 0; j <= 60; j++) flat.push([hl - OUT_L * j / 60, HOOK * j / 60]);                                                     // left: straight back from the hub
+  // left arm: it leaves the hub leaning just enough that on screen it rises straight up over the top of the pad, then eases into the curve
+  for (let j = 0; j <= 80; j++) {
+    const t = j / 80, u = 1 - t, b1 = 3 * u * u * t, b2 = 3 * u * t * t, b3 = t * t * t;
+    flat.push([hl - (30 * F) * b1 - OUT_L * b2 - OUT_L * b3, 30 * b1 + 34 * b2 + RISE * b3]);
+  }
   const m = (hl - OUT_L + hr + OUT_R) / 2, w = (hr + OUT_R - hl + OUT_L) / 2;
-  for (let j = 1; j <= 400; j++) { const t = Math.PI * j / 400; flat.push([m - w * Math.cos(t), HOOK + ROUND * Math.sin(t)]); }      // the curve
+  for (let j = 1; j <= 400; j++) { const t = Math.PI * j / 400; flat.push([m - w * Math.cos(t), RISE + (HOOK - RISE) * j / 400 + ROUND * Math.sin(t)]); }   // the curve
   for (let j = 1; j <= 60; j++) { const t = Math.PI / 2 * (1 - j / 60); flat.push([hr + OUT_R * Math.sin(t), HOOK - HOOK * Math.cos(t)]); }   // right hook
   const strip = tidy(flat.map(([across, back], i) => [Math.round(across + back * F), Math.round(cy - back * F), i * 320 / (flat.length - 1)]));
   const metal = (part) => {
@@ -563,8 +567,8 @@ function drawHeadphones() {
   drum(LX, cy, PAD, THIN, foamSide, foamFace, true);                   // the left pad is turned less, so it looks thinner
   drum(RX2, cy, PAD, DEEP, foamSide, foamFace);
   metal((k) => k < 70 || k > 250);                                     // the ends of the band lie over the pads
-  cable([128, RY + 54, 140, RY + 56, 158, RY + 59, 163, RY + 52],             // one wire runs along the front
-        [163, RY + 52, 164, RY + 48, 165, RY + 43, 166, RY + 38]);            // and straight up to the left hub, in the line of the band
+  cable([128, RY + 54, 142, RY + 56, 164, RY + 59, 166, RY + 52],             // one wire runs along the front
+        [166, RY + 52, 166, RY + 48, 166, RY + 43, 166, RY + 38]);            // and straight up to the left hub, in the line of the band
   cable([128, RY + 54, 146, RY + 59, 176, RY + 59, 188, RY + 58],             // the other does the same
         [188, RY + 58, 198, RY + 56, 189, RY + 46, 195, RY + 42],
         [195, RY + 42, 199, RY + 40, 204, RY + 39, 209, RY + 38]);            // to the right hub
