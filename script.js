@@ -80,7 +80,7 @@ const DISCS = [
           BSc in Computational Data Science, Year 2. Minor in Risk Management Science.
           <small>Studying regression, optimization, data structures and programming. A mix of statistics and computer science.</small></li>
         <li><span class="when">High school</span><b>Nguyen Sieu High School, Vietnam</b>
-          The Vietnamese programme and A-levels, side by side.
+          The Vietnamese programme and A-levels.
           <small>SAT 1540 · IGCSE 4A* 1A · A-levels 2A* 1A · GPA 9.3</small></li>
       </ol>`
   },
