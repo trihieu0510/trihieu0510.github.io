@@ -350,8 +350,6 @@ function drawRack(pops) {
 
 // The CD player: a top-loading deck with a platter, a display, transport buttons and a volume knob.
 function drawReader(display, ledOn) {
-  // soft shadow on the ground
-  for (let y = 0; y < 3; y++) for (let x = RX + 4 + y; x < RX + RW + D - 8 - y; x++) if ((x + y) % 2) px(x, RY + RH + 2 + y, 1, 1, G2);
   px(RX + 6, RY + RH, 10, 2, K); px(RX + RW - 16, RY + RH, 10, 2, K);        // feet
   box(RX, RY, RW, RH, D, G1, W, G2);
 
