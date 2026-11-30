@@ -346,10 +346,85 @@ function drawRack(pops) {
   DISCS.map((_, j) => j).filter(onShelf).sort((a, b) => pops[a] - pops[b] || a - b)   // popped-out cases are drawn last
     .forEach((j) => drawCase(j, pops[j]));
   box(left, top, width, 4, D, G1, W, G2);                             // top board
+  drawCactus();
+}
+
+// A small picture made of rows of characters: each character is one pixel, "." is empty.
+function sprite(rows, x, y, colours, flip = false) {
+  rows.forEach((row, r) => [...row].forEach((ch, c) => {
+    if (colours[ch]) px(x + (flip ? row.length - 1 - c : c), y + r, 1, 1, colours[ch]);
+  }));
+}
+// A thin cable: a smooth curve from (x0, y0) to (x3, y3), bent towards the two points in between.
+function cable(x0, y0, x1, y1, x2, y2, x3, y3) {
+  for (let k = 0; k <= 80; k++) {
+    const t = k / 80, u = 1 - t;
+    px(Math.round(u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3),
+       Math.round(u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3), 1, 1, K);
+  }
+}
+
+// The cactus that lives on top of the shelf.
+const CACTUS = [
+  ".......#####.......",
+  "......#aabbb#......",
+  "......#aabcb#......",
+  "......#aabbb#......",
+  "......#aabcb#.###..",
+  ".###..#aabbb##abb#.",
+  "#abb#.#aabcb##abb#.",
+  "#abb#.#aabbb##acb#.",
+  "#acb#.#aabcb##abb#.",
+  "#abb#.#aabbbbbbbb#.",
+  "#abbbbbaabcbbbbb#..",
+  "#abbbbbaabbb####...",
+  ".######aabcb#......",
+  "......#aabbb#......",
+  "......#aabcb#......",
+  "......#aabbb#......",
+  "...#############...",
+  "...#wwwwwwwwwwg#...",
+  "...#############...",
+  "....#wwwwwwwwg#....",
+  "....#wwwwwwwwg#....",
+  "....#wwwwwwwwg#....",
+  ".....#wwwwwwg#.....",
+  ".....#wwwwwwg#.....",
+  ".....#########....."
+];
+function drawCactus() {
+  sprite(CACTUS, X0 + 32, Y0 - 39, { "#": K, a: G3, b: G4, c: G1, w: W, g: G2 });
+}
+
+// A pair of in-ear monitors lying next to the player, plugged in through a small DAC.
+const IEM = [
+  "..#####.....",
+  ".#aabbb#....",
+  "#abbbbbb#...",
+  "#bbbwbbbb#..",
+  "#bbbbbbbb##.",
+  ".#bbbbbb#ww#",
+  "..#bbbb#www#",
+  "...####.#w#.",
+  ".........#.."
+];
+function drawEarphones() {
+  const ink = { "#": K, a: G1, b: G3, w: W };
+  px(113, RY + 7, 2, 3, K);                                            // socket on the side of the player
+  cable(115, RY + 8, 124, RY + 8, 119, RY + 21, 129, RY + 19);         // player -> DAC
+  cable(147, RY + 16, 156, RY + 25, 170, RY + 24, 167, RY + 14);       // DAC -> splitter
+  box(129, RY + 16, 15, 6, 5, G1, W, G2);                              // the DAC
+  px(131, RY + 18, 2, 2, K); px(135, RY + 19, 6, 1, G3);
+  cable(167, RY + 11, 166, RY - 2, 161, RY - 15, 153, RY - 11);        // splitter -> left earpiece, over the ear hook
+  cable(168, RY + 11, 170, RY, 174, RY - 12, 180, RY - 7);             // splitter -> right earpiece
+  px(166, RY + 11, 3, 4, K);                                           // splitter
+  px(152, RY - 11, 2, 2, K); px(180, RY - 7, 2, 2, K);                 // cable connectors
+  sprite(IEM, 146, RY - 9, ink, true);
+  sprite(IEM, 176, RY - 5, ink);
 }
 
 // The CD player: a top-loading deck with a platter, a display, transport buttons and a volume knob.
-function drawReader(display, ledOn) {
+function drawReader(display, ledOn, now = 0) {
   px(RX + 6, RY + RH, 10, 2, K); px(RX + RW - 16, RY + RH, 10, 2, K);        // feet
   box(RX, RY, RW, RH, D, G1, W, G2);
 
@@ -369,7 +444,13 @@ function drawReader(display, ledOn) {
   if (display) {
     text(display, RX + 9, RY + 6, W);
     for (let k = 0; k < 3; k++) px(RX + 43 + k * 2, RY + 10 - k * 2, 1, 1 + k * 2, G3);   // level bars
-  } else for (let k = 0; k < 2; k++) px(RX + 9 + k * 4, RY + 8, 3, 1, G4);
+  } else if (calm) for (let k = 0; k < 2; k++) px(RX + 9 + k * 4, RY + 8, 3, 1, G4);
+  else {                                                               // nothing loaded: a message scrolls past
+    const msg = touch ? "TAP A DISC" : "PICK A DISC";
+    g.save(); g.beginPath(); g.rect(RX + 7, RY + 5, 42, 7); g.clip();
+    text(msg, RX + 49 - Math.floor(now / 90) % (msg.length * 4 + 42), RY + 6, G2);
+    g.restore();
+  }
   const icons = [["..#", ".##", "###", ".##", "..#"], ["#..", "##.", "###", "##.", "#.."], ["#.#", "#.#", "#.#", "#.#", "#.#"]];
   icons.forEach((rows, k) => {                                         // previous, play, pause
     const bx = RX + 55 + k * 10;
@@ -384,6 +465,7 @@ function drawReader(display, ledOn) {
     if (r <= 4.5) px(RX + 96 + x, RY + 9 + y, 1, 1, r > 3.5 ? K : x + y < -2 ? W : G1);
   }
   px(RX + 96, RY + 6, 1, 3, K);                                        // knob marker
+  drawEarphones();
 }
 
 // Where the disc is during its trip: 0 = inside its case, 1 = in the reader.
@@ -725,8 +807,12 @@ function frame(now) {
   const dt = Math.min(50, now - last);
   last = now;
 
+  // While nothing is happening, one case after another nudges out for a moment, as a hint.
+  const idle = !calm && hovered === null && picked === null && loaded === null && !flight && !busy;
+  const shelf = DISCS.map((_, j) => j).filter(onShelf);
+  const nudge = idle && now % 4000 > 3600 ? shelf[Math.floor(now / 4000) % shelf.length] : -1;
   DISCS.forEach((_, i) => {
-    const target = i === hovered || i === picked || i === loaded || (flight && flight.i === i) ? POP : 0;
+    const target = i === hovered || i === picked || i === loaded || (flight && flight.i === i) ? POP : i === nudge ? 2 : 0;
     const step = calm ? POP : dt * 0.07;
     pops[i] += Math.max(-step, Math.min(step, target - pops[i]));
   });
@@ -736,7 +822,7 @@ function frame(now) {
   g.clearRect(0, 0, canvas.width, canvas.height);
   drawRack(shown);
   const inReader = loaded !== null && !flight;
-  drawReader(inReader && !reading ? DISCS[loaded].short : null, reading ? Math.floor(now / 120) % 2 === 0 : inReader);
+  drawReader(inReader && !reading ? DISCS[loaded].short : null, reading ? Math.floor(now / 120) % 2 === 0 : inReader || (idle && now % 2400 < 400), now);
   if (flight) {
     const spot = discSpot(flight.i, flight.p, shown[flight.i]);
     drawDisc(spot.x, spot.y, flight.p * 5, spot.clip, spot.tilt);
