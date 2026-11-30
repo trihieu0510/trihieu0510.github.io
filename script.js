@@ -423,17 +423,17 @@ const STICKERS = {
 
 // Two albums left lying on top of the shelf, spines facing you, with a loose disc on top of them.
 function drawStack(left, top) {
-  const flat = (x, y, paper, ink, title, mark) => {
+  const flat = (x, y, paper, ink, mark) => {
     const w = 84;
     box(x, y, w, 8, 28, paper, G1, G2);
     px(x + 1, y + 1, 3, 6, W); px(x + 4, y + 1, 1, 6, G3);             // clear plastic ends
     px(x + w - 4, y + 1, 3, 6, W); px(x + w - 5, y + 1, 1, 6, G3);
-    text(title, x + 8, y + 2, ink);
-    if (mark) px(x + w - 16, y + 2, 8, 4, ink);
+    if (mark) px(x + w - 16, y + 2, 8, 4, ink);                        // a small block where a label's logo would be
+    else { px(x + 8, y + 3, 14, 1, ink); px(x + 8, y + 5, 14, 1, ink); }   // or a pair of thin lines
     return [x + w / 2 + 14, y - 14];                                   // the middle of its top
   };
-  flat(left + 4, top - 10, K, W, "NEVER ENOUGH", false);
-  const [cx, cy] = flat(left + 9, top - 20, W, K, "FOR LOVERS", true);
+  flat(left + 4, top - 10, K, W, false);
+  const [cx, cy] = flat(left + 9, top - 20, W, K, true);
   drawDisc(cx - 2, cy, 0.5);
 }
 
