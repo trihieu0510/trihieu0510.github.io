@@ -375,12 +375,18 @@ function drawRack(pops) {
   const stick = (rows, i0, v0, colours) => rows.forEach((row, r) => [...row].forEach((ch, c) => {
     if (colours[ch]) px(sx + i0 + c, sy - (i0 + c) + v0 + r, 1, 1, colours[ch]);
   }));
-  stick(STICKERS.record, 9, 12, { "#": K, w: W });
-  stick(STICKERS.checks, 5, 36, { "#": K, w: W });
-  stick(STICKERS.label, 13, 56, { "#": K, w: W });
-  const word = Array.from({ length: 9 }, (_, r) => (r === 0 || r === 8 ? "#".repeat(19) : "#" + "w".repeat(17) + "#"));
-  stick(word, 7, 76, { "#": K, w: W });
-  glyphs("JAZZ", (n, col, row) => { const c = 2 + n * 4 + col; px(sx + 7 + c, sy - (7 + c) + 78 + row, 1, 1, K); });
+  // shaped stickers lean less than the panel really does, or they would smear into streaks
+  const shape = (rows, i0, v0, colours) => rows.forEach((row, r) => [...row].forEach((ch, c) => {
+    const across = Math.round(c * 0.8);
+    if (colours[ch]) px(sx + i0 + across, sy - i0 - Math.round(across * 0.55) + v0 + r, 1, 1, colours[ch]);
+  }));
+  shape(STICKERS.record, 11, 12, { "#": K, w: W });
+  shape(STICKERS.star, 4, 30, { "#": K });
+  shape(STICKERS.heart, 18, 50, { "#": K, w: W });
+  shape(STICKERS.bolt, 6, 54, { "#": K });
+  const pill = Array.from({ length: 9 }, (_, r) => (r === 0 || r === 8 ? ".." + "#".repeat(15) + ".." : r === 1 || r === 7 ? ".#" + "w".repeat(15) + "#." : "#" + "w".repeat(17) + "#"));
+  stick(pill, 7, 78, { "#": K, w: W });
+  glyphs("JAZZ", (n, col, row) => { const c = 2 + n * 4 + col; px(sx + 7 + c, sy - (7 + c) + 80 + row, 1, 1, K); });
 
   drawStack(left, top);
 }
@@ -399,26 +405,45 @@ const STICKERS = {
     "..#########..",
     "....#####...."
   ],
-  checks: [
-    "##########",
-    "#ww##ww###",
-    "#ww##ww###",
-    "###ww##ww#",
-    "###ww##ww#",
-    "#ww##ww###",
-    "#ww##ww###",
-    "###ww##ww#",
-    "###ww##ww#",
-    "##########"
+  star: [
+    "......#......",
+    "......#......",
+    ".....###.....",
+    ".....###.....",
+    "#############",
+    ".###########.",
+    "..#########..",
+    "...#######...",
+    "...#######...",
+    "..####.####..",
+    "..###...###..",
+    ".##.......##."
   ],
-  label: [
-    "###############",
-    "###############",
-    "#wwwwwwwwwwwww#",
-    "#w#w##w#w##w#w#",
-    "#wwwwwwwwwwwww#",
-    "###############",
-    "###############"
+  heart: [
+    ".###...###.",
+    "#####.#####",
+    "##w########",
+    "#w#########",
+    "###########",
+    ".#########.",
+    "..#######..",
+    "...#####...",
+    "....###....",
+    ".....#....."
+  ],
+  bolt: [
+    "....####",
+    "...####.",
+    "..####..",
+    ".####...",
+    "#######.",
+    "...####.",
+    "..####..",
+    ".####...",
+    "####....",
+    "###.....",
+    "##......",
+    "#......."
   ]
 };
 
