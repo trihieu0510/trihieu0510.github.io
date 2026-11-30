@@ -474,14 +474,29 @@ function sprite(rows, x, y, colours, flip = false) {
 const line = () => (document.documentElement.classList.contains("dark") ? W : K);
 const lineCore = () => (document.documentElement.classList.contains("dark") ? K : W);
 
+// Turns a list of points along a curve into a clean line of pixels: repeats are dropped, and so is
+// any pixel that only makes an L-shaped kink between its neighbours (those are what make a line look wobbly).
+function tidy(points) {
+  const once = points.filter((p, i) => i === 0 || p[0] !== points[i - 1][0] || p[1] !== points[i - 1][1]);
+  const out = [];
+  once.forEach((p, i) => {
+    const a = out[out.length - 1], b = once[i + 1];
+    const kink = a && b && Math.abs(a[0] - b[0]) === 1 && Math.abs(a[1] - b[1]) === 1 && (p[0] === a[0] || p[1] === a[1]) && (p[0] === b[0] || p[1] === b[1]);
+    if (!kink) out.push(p);
+  });
+  return out;
+}
+
 // A cable: a thin line. It is given as a list of curves, each one
 // [x0, y0, x1, y1, x2, y2, x3, y3]: from (x0, y0) to (x3, y3), bent towards the two points in between.
 function cable(...curves) {
+  const pts = [];
   for (const [x0, y0, x1, y1, x2, y2, x3, y3] of curves) for (let k = 0; k <= 160; k++) {
     const t = k / 160, u = 1 - t;
-    px(Math.round(u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3),
-       Math.round(u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3), 1, 1, line());
+    pts.push([Math.round(u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3),
+              Math.round(u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3)]);
   }
+  tidy(pts).forEach(([x, y]) => px(x, y, 1, 1, line()));
 }
 
 // A pair of old-style headphones, about as big as a CD, lying on the table to the right of the player
@@ -523,19 +538,17 @@ function drawHeadphones() {
   px(129, RY + 18, 10, 1, G3);
   px(125, RY + 18, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
 
-  // The metal strip lies flat on the table: a long U from the hub of the left pad, away from you, round and back
+  // The metal strip lies flat on the table: a round loop from the hub of the left pad, away from you, and back
   // to the hub of the right pad. It is worked out on the table top (across, back) and then drawn in perspective:
-  // a short hook out from each hub, a straight side, and a rounded far end.
+  // a short hook out from each hub, then one big rounded curve.
   const hl = LX - DEEP - 1, hr = RX2 + DEEP + 1;                       // the two hubs
-  const OUT_L = 22, OUT_R = 17, HOOK = 24, SIDE = 46, ROUND = 34;      // how far the sides stand out from the hubs; hook depth; where the sides end; depth of the far end
+  const OUT_L = 22, OUT_R = 17, HOOK = 24, ROUND = 80;                 // how far the loop stands out from the hubs; hook depth; depth of the curve
   const flat = [];
-  for (let j = 0; j <= 30; j++) { const t = Math.PI / 2 * j / 30; flat.push([hl - OUT_L * Math.sin(t), HOOK - HOOK * Math.cos(t)]); }     // left hook
-  for (let j = 1; j <= 30; j++) flat.push([hl - OUT_L, HOOK + (SIDE - HOOK) * j / 30]);                                              // left side
+  for (let j = 0; j <= 60; j++) { const t = Math.PI / 2 * j / 60; flat.push([hl - OUT_L * Math.sin(t), HOOK - HOOK * Math.cos(t)]); }     // left hook
   const m = (hl - OUT_L + hr + OUT_R) / 2, w = (hr + OUT_R - hl + OUT_L) / 2;
-  for (let j = 1; j <= 110; j++) { const t = Math.PI * j / 110; flat.push([m - w * Math.cos(t), SIDE + ROUND * Math.sin(t)]); }      // far end
-  for (let j = 1; j <= 30; j++) flat.push([hr + OUT_R, SIDE - (SIDE - HOOK) * j / 30]);                                              // right side
-  for (let j = 1; j <= 30; j++) { const t = Math.PI / 2 * (1 - j / 30); flat.push([hr + OUT_R * Math.sin(t), HOOK - HOOK * Math.cos(t)]); }   // right hook
-  const strip = flat.map(([across, back], i) => [Math.round(across + back * F), Math.round(cy - back * F), i * 320 / (flat.length - 1)]);
+  for (let j = 1; j <= 400; j++) { const t = Math.PI * j / 400; flat.push([m - w * Math.cos(t), HOOK + ROUND * Math.sin(t)]); }      // the curve
+  for (let j = 1; j <= 60; j++) { const t = Math.PI / 2 * (1 - j / 60); flat.push([hr + OUT_R * Math.sin(t), HOOK - HOOK * Math.cos(t)]); }   // right hook
+  const strip = tidy(flat.map(([across, back], i) => [Math.round(across + back * F), Math.round(cy - back * F), i * 320 / (flat.length - 1)]));
   const metal = (part) => {
     const arm = (k) => k < 80 || k > 240;                              // the lower part at each end is an arm; the top is a bare, thinner strip
     strip.forEach(([x, y, k]) => { if (part(k) && !arm(k)) px(x, y, 2, 2, line()); });
