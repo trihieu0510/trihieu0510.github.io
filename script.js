@@ -310,21 +310,21 @@ const text = (str, x, y, c) => glyphs(str, (n, col, row) => px(x + n * 4 + col, 
 //   paper / ink: the two colours    short: how much lower than a standard case it stands
 //   rule, band, edge, low: small design differences (see drawCase)
 // The spines of seven music albums. Every jewel case is the same size; only the paper inside differs.
-//   paper / ink: the two colours     tab: how the track number is shown ("block" = on a solid block, "plain" = just digits)
-//   low: number at the bottom instead of the top     rule, band, stripes, dots: small decorations
+//   paper / ink: the two colours     mark: a small solid block, like a record label's logo
+//   low: the mark sits at the bottom instead of the top     rule, band, stripes, dots: small decorations
 const SPINES = [
-  { paper: W,  ink: K, tab: "block" },
-  { paper: K,  ink: W, tab: "plain", stripes: true },
-  { paper: G2, ink: K, tab: "block", low: true },
-  { paper: W,  ink: K, tab: "plain", rule: true, band: true },
-  { paper: G4, ink: W, tab: "block" },
-  { paper: W,  ink: K, tab: "block", low: true, dots: true },
-  { paper: G1, ink: K, tab: "plain", rule: true, stripes: true }
+  { paper: W,  ink: K, mark: true },
+  { paper: K,  ink: W, stripes: true },
+  { paper: G2, ink: K, mark: true, low: true },
+  { paper: W,  ink: K, rule: true, band: true },
+  { paper: G4, ink: W, mark: true },
+  { paper: W,  ink: K, mark: true, low: true, dots: true },
+  { paper: G1, ink: K, rule: true, stripes: true }
 ];
-const HIDDEN_SPINE = { paper: K, ink: W, tab: "plain" };   // the hidden disc is solid black
+const HIDDEN_SPINE = { paper: K, ink: W };        // the hidden disc is solid black
 
 // One jewel case seen from its spine: clear plastic at the top and bottom, and in between a strip
-// of paper with the track number and the name running down it.
+// of paper with the name running down it.
 function drawCase(j, pop) {
   const d = DISCS[j], st = d.hidden ? HIDDEN_SPINE : SPINES[j % SPINES.length];
   const x = caseX(j) - pop, y = Y0 + pop, in0 = y + 4, in1 = y + SH - 4;      // the paper runs from in0 to in1
@@ -337,13 +337,10 @@ function drawCase(j, pop) {
   px(x + 3, y + 1, 1, 2, G2); px(x + SW - 4, y + 1, 1, 2, G2);                // the little teeth that hold the paper
   px(x + 3, in1 + 1, 1, 2, G2); px(x + SW - 4, in1 + 1, 1, 2, G2);
 
-  const tabY = st.low ? in1 - 9 : in0;                                        // track number
-  if (st.tab === "block") px(x + 1, tabY, SW - 2, 9, st.ink);
-  text(d.no, x + 3, tabY + 2, st.tab === "block" ? st.paper : st.ink);
-  if (st.rule) px(x + 1, st.low ? tabY - 2 : tabY + 10, SW - 2, 1, st.ink);
-
-  const nameY = st.low ? in0 + 4 : in0 + 14;                                  // name, top to bottom
-  glyphs(d.short, (n, col, row) => px(x + 3 + (4 - row), nameY + n * 4 + col, 1, 1, st.ink));
+  const top = st.mark && !st.low ? 8 : st.rule ? 5 : 3;                       // how far down the name starts
+  if (st.mark) px(x + 1, st.low ? in1 - 5 : in0, SW - 2, 5, st.ink);
+  if (st.rule) px(x + 1, in0 + 2, SW - 2, 1, st.ink);
+  glyphs(d.short, (n, col, row) => px(x + 3 + (4 - row), in0 + top + n * 4 + col, 1, 1, st.ink));   // name, top to bottom
 
   const far = st.low ? in0 + 44 : in1 - 14;                                   // decorations sit at the other end
   if (st.band) px(x + 1, far, SW - 2, 8, st.ink);
