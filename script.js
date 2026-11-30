@@ -408,9 +408,10 @@ function drawHeadphones() {
     strip.push([Math.round(mid - half * Math.cos(a) + back * F), Math.round(cy - back * F), k]);
   }
   const metal = (from) => {
-    const arm = (k) => k < 80 || k > 240;                              // the lower part at each end is a thicker arm; the top is bare metal
-    strip.forEach(([x, y, k]) => { if (k >= from) px(x - 1, y - 1, arm(k) ? 4 : 3, arm(k) ? 4 : 3, K); });     // a black edge
-    strip.forEach(([x, y, k]) => { if (k >= from) px(x, y, arm(k) ? 2 : 1, arm(k) ? 2 : 1, arm(k) ? G2 : G1); });   // round a light core
+    const arm = (k) => k < 80 || k > 240;                              // the lower part at each end is an arm; the top is a bare, thinner strip
+    strip.forEach(([x, y, k]) => { if (k >= from && !arm(k)) px(x, y, 2, 2, G4); });
+    strip.forEach(([x, y, k]) => { if (k >= from && arm(k)) px(x - 1, y - 1, 3, 3, K); });     // arms: a black edge
+    strip.forEach(([x, y, k]) => { if (k >= from && arm(k)) px(x, y, 1, 1, G1); });             // round a light core
   };
   metal(0);
 
