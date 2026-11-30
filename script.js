@@ -204,7 +204,7 @@ const DISCS = [
 ];
 
 // ---------------------------------------------------------------
-// 2. The pixel-art scene. Everything is drawn on a 191x210 canvas
+// 2. The pixel-art scene. Everything is drawn on a 191x244 canvas
 //    and scaled up by a whole number, so every pixel stays sharp.
 //    Objects use one fixed 3D projection: depth goes up and to the right.
 // ---------------------------------------------------------------
@@ -346,7 +346,6 @@ function drawRack(pops) {
   DISCS.map((_, j) => j).filter(onShelf).sort((a, b) => pops[a] - pops[b] || a - b)   // popped-out cases are drawn last
     .forEach((j) => drawCase(j, pops[j]));
   box(left, top, width, 4, D, G1, W, G2);                             // top board
-  drawCactus();
 }
 
 // A small picture made of rows of characters: each character is one pixel, "." is empty.
@@ -364,63 +363,43 @@ function cable(x0, y0, x1, y1, x2, y2, x3, y3) {
   }
 }
 
-// The cactus that lives on top of the shelf.
-const CACTUS = [
-  ".......#####.......",
-  "......#aabbb#......",
-  "......#aabcb#......",
-  "......#aabbb#......",
-  "......#aabcb#.###..",
-  ".###..#aabbb##abb#.",
-  "#abb#.#aabcb##abb#.",
-  "#abb#.#aabbb##acb#.",
-  "#acb#.#aabcb##abb#.",
-  "#abb#.#aabbbbbbbb#.",
-  "#abbbbbaabcbbbbb#..",
-  "#abbbbbaabbb####...",
-  ".######aabcb#......",
-  "......#aabbb#......",
-  "......#aabcb#......",
-  "......#aabbb#......",
-  "...#############...",
-  "...#wwwwwwwwwwg#...",
-  "...#############...",
-  "....#wwwwwwwwg#....",
-  "....#wwwwwwwwg#....",
-  "....#wwwwwwwwg#....",
-  ".....#wwwwwwg#.....",
-  ".....#wwwwwwg#.....",
-  ".....#########....."
-];
-function drawCactus() {
-  sprite(CACTUS, X0 + 32, Y0 - 39, { "#": K, a: G3, b: G4, c: G1, w: W, g: G2 });
-}
-
-// A pair of in-ear monitors lying next to the player, plugged in through a small DAC.
+// A pair of in-ear monitors plugged into the player through a small DAC.
+// The cable runs to the edge of the (invisible) table and the earpieces hang over it.
 const IEM = [
-  "..#####.....",
-  ".#aabbb#....",
-  "#abbbbbb#...",
-  "#bbbwbbbb#..",
-  "#bbbbbbbb##.",
-  ".#bbbbbb#ww#",
-  "..#bbbb#www#",
-  "...####.#w#.",
-  ".........#.."
+  ".....##.........",
+  ".....##.........",
+  ".....##.........",
+  ".....##.........",
+  "....####........",
+  "....####........",
+  "..########......",
+  ".#aaaaaaaa#.....",
+  "#aabbbbbbaa#....",
+  "#abbbbbbbba#....",
+  "#abbbwwbbba#....",
+  "#abbbwwbbba#....",
+  "#abbbbbbbba#....",
+  "#aabbbbbbaa##...",
+  ".#aabbbbaaa#t#..",
+  ".#aaaaaaaa#ttt#.",
+  "..#aaaaaa#ttttt#",
+  "...######.#tttt#",
+  "...........#tt#.",
+  "............##.."
 ];
 function drawEarphones() {
-  const ink = { "#": K, a: G1, b: G3, w: W };
+  const ink = { "#": K, a: G1, b: G4, w: W, t: G2 };
   px(113, RY + 7, 2, 3, K);                                            // socket on the side of the player
-  cable(115, RY + 8, 124, RY + 8, 119, RY + 21, 129, RY + 19);         // player -> DAC
-  cable(147, RY + 16, 156, RY + 25, 170, RY + 24, 167, RY + 14);       // DAC -> splitter
-  box(129, RY + 16, 15, 6, 5, G1, W, G2);                              // the DAC
-  px(131, RY + 18, 2, 2, K); px(135, RY + 19, 6, 1, G3);
-  cable(167, RY + 11, 166, RY - 2, 161, RY - 15, 153, RY - 11);        // splitter -> left earpiece, over the ear hook
-  cable(168, RY + 11, 170, RY, 174, RY - 12, 180, RY - 7);             // splitter -> right earpiece
-  px(166, RY + 11, 3, 4, K);                                           // splitter
-  px(152, RY - 11, 2, 2, K); px(180, RY - 7, 2, 2, K);                 // cable connectors
-  sprite(IEM, 146, RY - 9, ink, true);
-  sprite(IEM, 176, RY - 5, ink);
+  cable(115, RY + 8, 126, RY + 12, 134, RY - 3, 148, RY - 4);          // player -> DAC
+  cable(167, RY - 9, 171, RY - 7, 173, RY - 12, 176, RY - 12);         // DAC -> edge of the table
+  box(148, RY - 8, 16, 6, 6, G1, W, G2);                               // the DAC
+  px(150, RY - 6, 2, 2, K); px(154, RY - 5, 7, 1, G3);
+  px(176, RY - 12, 1, 30, K);                                          // the cable drops over the edge
+  px(175, RY + 18, 3, 4, K);                                           // splitter
+  cable(176, RY + 22, 176, RY + 31, 166, RY + 26, 166, RY + 36);       // to the left earpiece
+  cable(177, RY + 22, 177, RY + 26, 181, RY + 23, 181, RY + 29);       // to the right earpiece
+  sprite(IEM, 156, RY + 37, ink, true);
+  sprite(IEM, 175, RY + 30, ink);
 }
 
 // The CD player: a top-loading deck with a platter, a display, transport buttons and a volume knob.
@@ -544,10 +523,13 @@ const picks = DISCS.map((d, i) => {
 function setPicked(i) {
   picked = i;
   picks.forEach((p, k) => p.classList.toggle("picked", k === i));
+  const note = document.getElementById("hint"), again = "Tap it again to play";
+  if (touch && i !== null) note.textContent = again;                   // phones: the first tap only picks
+  else if (note.textContent === again) note.textContent = "";
 }
 
 function layout() {
-  const s = innerWidth >= 620 && innerHeight >= 780 ? 3 : 2;   // screen pixels per art pixel
+  const s = innerWidth >= 620 && innerHeight >= 850 ? 3 : 2;   // screen pixels per art pixel
   scene.style.setProperty("--s", s);
   scene.style.zoom = Math.min(1, (Math.min(innerWidth, screen.width || innerWidth) - 8) / (canvas.width * s));   // shrink to fit narrow phones
   picks.forEach((el, j) => {
@@ -873,7 +855,7 @@ async function putBack() {          // the loaded disc returns to its case
 //   reading view - the content fills the page, with a slim player bar at the bottom
 const stage = document.getElementById("stage"), hint = document.getElementById("hint");
 const bar = document.getElementById("bar"), nowEl = document.getElementById("now"), timeEl = document.getElementById("time");
-const idleHint = touch ? "Tap a disc, then tap it again to play" : "Pick a disc";
+const idleHint = "";        // the player's display already says what to do
 
 // Section buttons in the player bar: jump straight to another disc
 const jumps = DISCS.map((d, i) => {
