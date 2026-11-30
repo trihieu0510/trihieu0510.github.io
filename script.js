@@ -369,13 +369,13 @@ function cable(...curves) {
 // hub in the middle of its outer side, where the strip is fixed. A thin wire runs to both pads.
 const RED = "#e5332a";            // the one coloured pixel on the page: the DAC's light
 
-// A short drum lying on its side, seen like everything else here (you see its right-hand end).
+// A short drum lying on its side, turned a little towards you so its round end looks nearly round.
 // (cx, cy) is the middle of its left end, R its radius, T its thickness;
 // side(sy) and face(r, sx, sy) give the colours of the curved side and of the round end.
 function drum(cx, cy, R, T, side, face) {
-  const where = (sx, sy) => Math.hypot(sx / F, sy + sx);               // distance from the middle of a disc
+  const where = (sx, sy) => Math.hypot(sx / 0.85, sy + sx * 0.22);     // distance from the middle of a disc
   const slice = (sx, sy) => { for (let d = T; d >= 0; d--) if (where(sx - d, sy) <= R) return d; return -1; };
-  const reach = Math.ceil(R * F) + 2, tall = Math.ceil(R * (1 + F)) + 2;
+  const reach = Math.ceil(R * 0.85) + 2, tall = Math.ceil(R * 1.22) + 2;
   for (let sy = -tall; sy <= tall; sy++) for (let sx = -reach; sx <= reach + T; sx++) {
     const d = slice(sx, sy);
     if (d < 0) continue;
@@ -386,7 +386,7 @@ function drum(cx, cy, R, T, side, face) {
 }
 
 function drawHeadphones() {
-  const LX = 162, RX2 = 214, HY = RY + 50, PAD = 13, DEEP = 6, HUB = 5;   // left end of each pad; the table under them; pad radius and thickness; hub radius
+  const LX = 160, RX2 = 209, HY = RY + 50, PAD = 13, DEEP = 6, HUB = 5;   // left end of each pad; the table under them; pad radius and thickness; hub radius
   const cy = HY - PAD;
   cable([115, RY + 7, 120, RY + 7, 117, RY + 15, 122, RY + 15]);       // player -> DAC
   px(113, RY + 5, 3, 5, K);                                            // plug in the side of the player
@@ -394,8 +394,8 @@ function drawHeadphones() {
         [139, RY + 26, 116, RY + 28, 114, RY + 52, 128, RY + 54],      // down in a wide curve,
         [128, RY + 54, 142, RY + 56, 144, RY + 40, 134, RY + 40],      // round a small loop,
         [134, RY + 40, 122, RY + 40, 130, RY + 59, 188, RY + 58]);     // and along to where it splits in two
-  cable([188, RY + 58, 178, RY + 58, 168, RY + 56, 165, RY + 46]);     // one wire to the left pad
-  cable([188, RY + 58, 200, RY + 58, 214, RY + 56, 217, RY + 46]);     // and one to the right pad
+  cable([188, RY + 58, 178, RY + 58, 166, RY + 56, 164, RY + 46]);     // one wire to the left pad
+  cable([188, RY + 58, 198, RY + 58, 210, RY + 56, 213, RY + 46]);     // and one to the right pad
   px(187, RY + 57, 3, 3, K);
   box(122, RY + 13, 22, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
   px(128, RY + 15, 12, 1, G3);
@@ -409,11 +409,12 @@ function drawHeadphones() {
   }
   const metal = (from) => {
     strip.forEach(([x, y, k]) => { if (k >= from) px(x - 1, y - 2, 3, 4, K); });
-    strip.forEach(([x, y, k]) => { if (k >= from) px(x, y - 1, 1, 2, G2); });
+    strip.forEach(([x, y, k]) => { if (k >= from) px(x, y - 1, 1, 2, G3); });
   };
   metal(0);
 
-  const foamSide = (sy) => (sy > PAD * 0.45 ? G3 : G2), foamFace = (r, sx, sy) => ((sx + sy) % 2 ? G2 : G1);
+  // white foam; the round end is shaded darker towards the middle, like a shallow dip
+  const foamSide = (sy) => (sy > PAD * 0.45 ? G1 : W), foamFace = (r) => (r > PAD - 4 ? W : r > PAD - 7 ? G1 : r > PAD - 10 ? G2 : G3);
   const hubSide = () => G4, hubFace = (r) => (r < 1.6 ? W : G4);
   drum(LX - 3, cy, HUB, 3, hubSide, hubFace);                          // left pad: its hub is on the far side
   drum(LX, cy, PAD, DEEP, foamSide, foamFace);
