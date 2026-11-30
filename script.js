@@ -204,7 +204,7 @@ const DISCS = [
 ];
 
 // ---------------------------------------------------------------
-// 2. The pixel-art scene. Everything is drawn on a 236x244 canvas
+// 2. The pixel-art scene. Everything is drawn on a 236x260 canvas
 //    and scaled up by a whole number, so every pixel stays sharp.
 //    Objects use one fixed 3D projection: depth goes up and to the right.
 // ---------------------------------------------------------------
@@ -216,12 +216,12 @@ const W = "#ffffff", K = "#111111", G1 = "#ececec", G2 = "#d2d2d2", G3 = "#a3a3a
 
 const F = 0.35;                 // how much depth is squashed on screen
 const D = 32;                   // on-screen depth of a case / the reader
-const X0 = 50, Y0 = 42;         // top-left corner of the first case
+const X0 = 50, Y0 = 58;         // top-left corner of the first case
 const SW = 12, SH = 92;         // case spine: width, height (cases stand upright)
 const PITCH = 11;               // distance between cases: they stand tight together, sharing an edge
 const POP = 8;                  // how far a case pops out
 const DISC_R = 39;
-const RX = 5, RY = 184, RW = 104, RH = 20;          // reader
+const RX = 5, RY = 200, RW = 104, RH = 20;          // reader
 const WELL = { x: RX + RW / 2 + D / 2, y: RY - D / 2 };   // centre of the reader's top
 
 const caseX = (j) => X0 + j * PITCH;
@@ -362,6 +362,79 @@ function drawRack(pops) {
   DISCS.map((_, j) => j).filter(onShelf).sort((a, b) => pops[a] - pops[b] || a - b)   // popped-out cases are drawn last
     .forEach((j) => drawCase(j, pops[j]));
   box(left, top, width, 4, D, G1, W, G2);                             // top board
+
+  // wood grain: faint lines along the top board and down the side panel
+  for (const [i, a, len] of [[5, 8, 30], [5, 52, 24], [11, 20, 40], [17, 6, 22], [17, 44, 34], [23, 14, 50], [28, 30, 26]])
+    px(left + i + a, top - i, Math.min(len, width - 2 - a), 1, G2);
+  const sx = left + width - 1, sy = top + 4;                           // front top corner of the side panel
+  for (const [i, a, len] of [[5, 6, 30], [5, 50, 36], [10, 20, 48], [15, 2, 26], [15, 40, 44], [21, 12, 60], [26, 4, 30], [26, 48, 38]])
+    px(sx + i, sy - i + a, 1, len, G3);
+
+  // stickers on the side panel. (i, v) = how far back and how far down; they lean with the panel.
+  const stick = (rows, i0, v0, colours) => rows.forEach((row, r) => [...row].forEach((ch, c) => {
+    if (colours[ch]) px(sx + i0 + c, sy - (i0 + c) + v0 + r, 1, 1, colours[ch]);
+  }));
+  stick(STICKERS.record, 9, 12, { "#": K, w: W });
+  stick(STICKERS.checks, 5, 36, { "#": K, w: W });
+  stick(STICKERS.label, 13, 56, { "#": K, w: W });
+  const word = Array.from({ length: 9 }, (_, r) => (r === 0 || r === 8 ? "#".repeat(19) : "#" + "w".repeat(17) + "#"));
+  stick(word, 7, 76, { "#": K, w: W });
+  glyphs("JAZZ", (n, col, row) => { const c = 2 + n * 4 + col; px(sx + 7 + c, sy - (7 + c) + 78 + row, 1, 1, K); });
+
+  drawStack(left, top);
+}
+
+const STICKERS = {
+  record: [
+    "....#####....",
+    "..#########..",
+    ".###########.",
+    ".###########.",
+    "#####www#####",
+    "####ww#ww####",
+    "#####www#####",
+    ".###########.",
+    ".###########.",
+    "..#########..",
+    "....#####...."
+  ],
+  checks: [
+    "##########",
+    "#ww##ww###",
+    "#ww##ww###",
+    "###ww##ww#",
+    "###ww##ww#",
+    "#ww##ww###",
+    "#ww##ww###",
+    "###ww##ww#",
+    "###ww##ww#",
+    "##########"
+  ],
+  label: [
+    "###############",
+    "###############",
+    "#wwwwwwwwwwwww#",
+    "#w#w##w#w##w#w#",
+    "#wwwwwwwwwwwww#",
+    "###############",
+    "###############"
+  ]
+};
+
+// Two albums left lying on top of the shelf, spines facing you, with a loose disc on top of them.
+function drawStack(left, top) {
+  const flat = (x, y, paper, ink, title, mark) => {
+    const w = 84;
+    box(x, y, w, 8, 28, paper, G1, G2);
+    px(x + 1, y + 1, 3, 6, W); px(x + 4, y + 1, 1, 6, G3);             // clear plastic ends
+    px(x + w - 4, y + 1, 3, 6, W); px(x + w - 5, y + 1, 1, 6, G3);
+    text(title, x + 8, y + 2, ink);
+    if (mark) px(x + w - 16, y + 2, 8, 4, ink);
+    return [x + w / 2 + 14, y - 14];                                   // the middle of its top
+  };
+  flat(left + 4, top - 10, K, W, "NEVER ENOUGH", false);
+  const [cx, cy] = flat(left + 9, top - 20, W, K, "FOR LOVERS", true);
+  drawDisc(cx - 2, cy, 0.5);
 }
 
 // A small picture made of rows of characters: each character is one pixel, "." is empty.
@@ -574,7 +647,7 @@ function setPicked(i) {
 }
 
 function layout() {
-  const s = innerWidth >= 620 && innerHeight >= 850 ? 3 : 2;   // screen pixels per art pixel
+  const s = innerWidth >= 620 && innerHeight >= 900 ? 3 : 2;   // screen pixels per art pixel
   scene.style.setProperty("--s", s);
   scene.style.zoom = Math.min(1, (Math.min(innerWidth, screen.width || innerWidth) - 8) / (canvas.width * s));   // shrink to fit narrow phones
   picks.forEach((el, j) => {

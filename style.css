@@ -45,7 +45,7 @@ button { font: inherit; color: inherit; }
 .scene {
   position: relative;
   width: calc(var(--s) * 236px);
-  height: calc(var(--s) * 244px);
+  height: calc(var(--s) * 260px);
 }
 .scene canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 /* one invisible button per case */
