@@ -44,7 +44,7 @@ button { font: inherit; color: inherit; }
 .stage.leaving { opacity: 0; }
 .scene {
   position: relative;
-  width: calc(var(--s) * 236px);
+  width: calc(var(--s) * 248px);
   height: calc(var(--s) * 260px);
 }
 .scene canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }

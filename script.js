@@ -204,7 +204,7 @@ const DISCS = [
 ];
 
 // ---------------------------------------------------------------
-// 2. The pixel-art scene. Everything is drawn on a 236x260 canvas
+// 2. The pixel-art scene. Everything is drawn on a 248x260 canvas
 //    and scaled up by a whole number, so every pixel stays sharp.
 //    Objects use one fixed 3D projection: depth goes up and to the right.
 // ---------------------------------------------------------------
@@ -506,7 +506,7 @@ function drum(cx, cy, R, T, side, face) {
 }
 
 function drawHeadphones() {
-  const LX = 166, RX2 = 211, HY = RY + 50, PAD = 9, DEEP = 4, HUB = 3;    // left end of each pad; the table under them; pad radius and thickness; hub radius
+  const LX = 163, RX2 = 222, HY = RY + 50, PAD = 12, DEEP = 5, HUB = 4;   // left end of each pad; the table under them; pad radius and thickness; hub radius
   const cy = HY - PAD;
   // the plug, pushed right into the side of the player: socket, black body, then the wire to the DAC
   px(113, RY + 3, 1, 9, K);
@@ -517,8 +517,8 @@ function drawHeadphones() {
         [136, RY + 28, 100, RY + 29, 62, RY + 25, 32, RY + 30],        // all the way along the front of the player,
         [32, RY + 30, 6, RY + 34, 8, RY + 52, 36, RY + 50],            // round in a turn,
         [36, RY + 50, 70, RY + 48, 100, RY + 57, 128, RY + 54]);       // and back to where it splits in two
-  cable([128, RY + 54, 138, RY + 56, 148, RY + 57, 154, RY + 52],      // one wire to the left pad: it reaches the hub behind the pad
-        [154, RY + 52, 157, RY + 49, 161, RY + 45, 165, RY + 41]);     // in the same line as the strip
+  cable([128, RY + 54, 136, RY + 57, 144, RY + 58, 150, RY + 53],      // one wire to the left pad: it reaches the hub behind the pad
+        [150, RY + 53, 154, RY + 49, 158, RY + 44, 162, RY + 39]);     // in the same line as the strip
   px(127, RY + 53, 3, 3, line());
   box(132, RY + 16, 22, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
   px(138, RY + 18, 12, 1, G3);
@@ -527,7 +527,7 @@ function drawHeadphones() {
   // the metal strip: from the hub of the left pad, round the back, to the hub of the right pad
   const x0 = LX - 2, x1 = RX2 + DEEP + 3, mid = (x0 + x1) / 2, half = (x1 - x0) / 2, strip = [];
   for (let k = 0; k <= 320; k++) {
-    const a = Math.PI * k / 320, back = 70 * Math.sin(a);
+    const a = Math.PI * k / 320, back = 88 * Math.sin(a);
     strip.push([Math.round(mid - half * Math.cos(a) + back * F), Math.round(cy - back * F), k]);
   }
   const metal = (from) => {
@@ -544,9 +544,9 @@ function drawHeadphones() {
   drum(LX, cy, PAD, DEEP, foamSide, foamFace);
   drum(RX2, cy, PAD, DEEP, foamSide, foamFace);                        // right pad: its hub faces you
   metal(290);                                                          // the end of the strip runs in under that hub,
-  cable([RX2 + DEEP + 2, cy, 214, RY + 44, 211, RY + 47, 207, RY + 51],       // and the wire comes out the other side in the same line,
-        [207, RY + 51, 201, RY + 57, 190, RY + 58, 176, RY + 58],             // then takes a long loose run along the front
-        [176, RY + 58, 160, RY + 59, 142, RY + 59, 128, RY + 54]);            // back to where the two join
+  cable([RX2 + DEEP + 2, cy, 225, RY + 42, 221, RY + 46, 217, RY + 50],       // and the wire comes out the other side in the same line,
+        [217, RY + 50, 210, RY + 57, 198, RY + 58, 182, RY + 58],             // then takes a long loose run along the front
+        [182, RY + 58, 164, RY + 59, 144, RY + 59, 128, RY + 54]);            // back to where the two join
   drum(RX2 + DEEP, cy, HUB, 2, hubColour, hubColour);
 }
 
