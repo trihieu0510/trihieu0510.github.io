@@ -522,7 +522,7 @@ function drum(cx, cy, R, T, side, face, flip = false) {
 }
 
 function drawHeadphones() {
-  const LX = 174, RX2 = 202, HY = RY + 50, PAD = 12, DEEP = 7, HUB = 4;   // the inner end of each pad (left pad: its right; right pad: its left); the table under them; pad radius and thickness; hub radius
+  const LX = 171, RX2 = 202, HY = RY + 50, PAD = 12, DEEP = 7, THIN = 4, HUB = 4;   // the inner end of each pad (left pad: its right; right pad: its left); the table under them; pad radius and thickness; hub radius
   const cy = HY - PAD;
   // the plug, pushed right into the side of the player: socket, black body, then the wire to the DAC
   px(113, RY + 3, 1, 9, K);
@@ -540,11 +540,11 @@ function drawHeadphones() {
 
   // The metal strip lies flat on the table: a round loop from the hub of the left pad, away from you, and back
   // to the hub of the right pad. It is worked out on the table top (across, back) and then drawn in perspective:
-  // a short hook out from each hub, then one big rounded curve.
-  const hl = LX - DEEP - 1, hr = RX2 + DEEP + 1;                       // the two hubs
-  const OUT_L = 22, OUT_R = 17, HOOK = 24, ROUND = 80;                 // how far the loop stands out from the hubs; hook depth; depth of the curve
+  // straight back from the left hub, one big rounded curve, and a short hook in to the right hub.
+  const hl = LX - THIN - 1, hr = RX2 + DEEP + 1;                       // the two hubs
+  const OUT_L = 6, OUT_R = 15, HOOK = 24, ROUND = 80;                  // how far the loop stands out from the hubs; hook depth; depth of the curve
   const flat = [];
-  for (let j = 0; j <= 60; j++) { const t = Math.PI / 2 * j / 60; flat.push([hl - OUT_L * Math.sin(t), HOOK - HOOK * Math.cos(t)]); }     // left hook
+  for (let j = 0; j <= 60; j++) flat.push([hl - OUT_L * j / 60, HOOK * j / 60]);                                                     // left: straight back from the hub
   const m = (hl - OUT_L + hr + OUT_R) / 2, w = (hr + OUT_R - hl + OUT_L) / 2;
   for (let j = 1; j <= 400; j++) { const t = Math.PI * j / 400; flat.push([m - w * Math.cos(t), HOOK + ROUND * Math.sin(t)]); }      // the curve
   for (let j = 1; j <= 60; j++) { const t = Math.PI / 2 * (1 - j / 60); flat.push([hr + OUT_R * Math.sin(t), HOOK - HOOK * Math.cos(t)]); }   // right hook
@@ -560,16 +560,15 @@ function drawHeadphones() {
   // White foam pads, mirror images of each other and toed in, so you see the outer side of each one:
   // a round face with a small grey hub in the middle, where the band and the wire are fixed.
   const foamSide = (sy) => (sy > PAD * 0.35 ? G2 : sy > -PAD * 0.3 ? G1 : W), foamFace = () => W, hubColour = () => G4;
-  drum(LX, cy, PAD, DEEP, foamSide, foamFace, true);
+  drum(LX, cy, PAD, THIN, foamSide, foamFace, true);                   // the left pad is turned less, so it looks thinner
   drum(RX2, cy, PAD, DEEP, foamSide, foamFace);
   metal((k) => k < 70 || k > 250);                                     // the ends of the band lie over the pads
-  cable([128, RY + 54, 140, RY + 55, 156, RY + 58, 170, RY + 57],             // one wire runs along the front,
-        [170, RY + 57, 184, RY + 56, 190, RY + 51, 185, RY + 46],             // comes up between the pads
-        [185, RY + 46, 180, RY + 43, 173, RY + 40, 167, RY + 38]);            // and across to the left hub, in the line of the band
+  cable([128, RY + 54, 140, RY + 56, 158, RY + 59, 163, RY + 52],             // one wire runs along the front
+        [163, RY + 52, 164, RY + 48, 165, RY + 43, 166, RY + 38]);            // and straight up to the left hub, in the line of the band
   cable([128, RY + 54, 146, RY + 59, 176, RY + 59, 188, RY + 58],             // the other does the same
         [188, RY + 58, 198, RY + 56, 189, RY + 46, 195, RY + 42],
         [195, RY + 42, 199, RY + 40, 204, RY + 39, 209, RY + 38]);            // to the right hub
-  drum(LX - DEEP, cy, HUB, 2, hubColour, hubColour, true);
+  drum(LX - THIN, cy, HUB, 2, hubColour, hubColour, true);
   drum(RX2 + DEEP, cy, HUB, 2, hubColour, hubColour);
 }
 
