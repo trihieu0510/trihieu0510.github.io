@@ -542,12 +542,12 @@ function drawHeadphones() {
   // The metal strip is one clean arc: part of a single ellipse that passes through both hubs.
   // It leaves each hub heading outwards, so it runs up the outside of the pads and over the top.
   const hl = LX - THIN - 1, hr = RX2 + DEEP + 1;                       // the two hubs
-  const WIDE = 34, TOP = 42;                                           // half the width of the ellipse; how high the arc rises above the hubs
+  const WIDE = 34, TOP = 42, LEAN = 0.3;                               // half the width of the ellipse; how high the arc rises above the hubs; how much it leans to the right as it rises
   const half = (hr - hl) / 2, mid = (hl + hr) / 2;
   const sink = Math.sqrt(1 - (half / WIDE) ** 2);                      // how far below the middle of the ellipse the hubs sit (as a share of its height)
   const tall = TOP / (1 + sink), my = cy - tall * sink;                // half the height of the ellipse; its middle
   const from = Math.PI + Math.asin(sink), to = -Math.asin(sink), along = [];   // from the left hub, over the top, to the right hub
-  for (let j = 0; j <= 600; j++) { const a = from + (to - from) * j / 600; along.push([mid + WIDE * Math.cos(a), my - tall * Math.sin(a)]); }
+  for (let j = 0; j <= 600; j++) { const a = from + (to - from) * j / 600; const y = my - tall * Math.sin(a); along.push([mid + WIDE * Math.cos(a) + LEAN * (cy - y), y]); }
   const strip = tidy(along.map(([x, y], i) => [Math.round(x), Math.round(y), i * 320 / (along.length - 1)]));
   const metal = (part) => {
     const arm = (k) => k < 80 || k > 240;                              // the lower part at each end is an arm; the top is a bare, thinner strip
