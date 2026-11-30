@@ -383,12 +383,12 @@ function drawRack(pops) {
     const x = sx + i0 + across, y = sy - i0 - Math.round(across * 0.55) + v0 + r;
     if (outline) px(x - 1, y - 1, 3, 3, K); else px(x, y, 1, 1, colours[ch]);
   })));
-  shape(STICKERS.record, 11, 12, { "#": K, w: "#f08a24" });
-  shape(STICKERS.star, 4, 30, { "#": "#f5c518" });
-  shape(STICKERS.heart, 18, 50, { "#": RED, w: W });
-  shape(STICKERS.bolt, 6, 54, { "#": "#2d7ff9" });
+  shape(STICKERS.record, 11, 12, { "#": K, w: W });
+  shape(STICKERS.star, 4, 30, { "#": W });
+  shape(STICKERS.heart, 18, 50, { "#": G4, w: W });
+  shape(STICKERS.bolt, 6, 54, { "#": G1 });
   const pill = Array.from({ length: 9 }, (_, r) => (r === 0 || r === 8 ? ".." + "#".repeat(15) + ".." : r === 1 || r === 7 ? ".#" + "w".repeat(15) + "#." : "#" + "w".repeat(17) + "#"));
-  stick(pill, 7, 78, { "#": K, w: "#58c98b" });
+  stick(pill, 7, 78, { "#": K, w: W });
   glyphs("JAZZ", (n, col, row) => { const c = 2 + n * 4 + col; px(sx + 7 + c, sy - (7 + c) + 80 + row, 1, 1, K); });
 
   drawStack(left, top);
@@ -485,7 +485,7 @@ function cable(...curves) {
 // A pair of old-style headphones, about as big as a CD, lying on the table to the right of the player
 // and plugged in through a small DAC: a bare metal strip, and at each end a round foam pad with a small
 // hub in the middle of its outer side, where the strip is fixed. A thin wire runs to both pads.
-const RED = "#e5332a";            // the DAC's light (and the heart sticker)
+const RED = "#e5332a";            // the one coloured pixel on the page: the DAC's light
 
 // A short drum lying on its side, turned a little towards you so its round end looks nearly round.
 // (cx, cy) is the middle of its left end, R its radius, T its thickness;
