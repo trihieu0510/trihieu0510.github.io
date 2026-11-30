@@ -204,7 +204,7 @@ const DISCS = [
 ];
 
 // ---------------------------------------------------------------
-// 2. The pixel-art scene. Everything is drawn on a 191x244 canvas
+// 2. The pixel-art scene. Everything is drawn on a 236x244 canvas
 //    and scaled up by a whole number, so every pixel stays sharp.
 //    Objects use one fixed 3D projection: depth goes up and to the right.
 // ---------------------------------------------------------------
@@ -364,37 +364,61 @@ function cable(...curves) {
   }
 }
 
-// A pair of slim black headphones lying on the table next to the player, plugged in through a small DAC.
-// The thin headband arcs round the back; the two small cups stand upright at its ends, facing each other.
+// A pair of white headphones, about as big as a CD, lying on the table to the right of the player
+// and plugged in through a small DAC. The headband arcs round the back; the cups stand upright, facing each other.
 const RED = "#e5332a";            // the one coloured pixel on the page: the DAC's light
+
+// One ear cup: a short drum on its side. (cx, cy) is the middle of its left end, R its radius, T its thickness.
+// `padFirst` says which end the cushion is on: true = the end facing you (right), false = the far end (left).
+function drawCup(cx, cy, R, T, padFirst) {
+  const where = (sx, sy) => { const a = sx / F, b = -(sy + sx); return Math.hypot(a, b); };   // distance from the middle of a disc
+  const slice = (sx, sy) => { for (let d = T; d >= 0; d--) if (where(sx - d, sy) <= R) return d; return -1; };
+  const reach = Math.ceil(R * F) + T + 2, tall = Math.ceil(R * (1 + F)) + 2;
+  for (let sy = -tall; sy <= tall; sy++) for (let sx = -reach; sx <= reach + T; sx++) {
+    const d = slice(sx, sy);
+    if (d < 0) continue;
+    const outline = slice(sx - 1, sy) < 0 || slice(sx + 1, sy) < 0 || slice(sx, sy - 1) < 0 || slice(sx, sy + 1) < 0;
+    let c;
+    if (outline) c = K;
+    else if (d === T) {                                                // the round end you can see
+      const r = where(sx - T, sy);
+      if (where(sx - T - 1, sy) > R) c = K;                            // its rim
+      else if (padFirst) c = r > R - 5 ? G2 : r > R - 6 ? G4 : (sx + sy) % 2 ? G3 : G4;       // cushion ring, then the grille
+      else c = r > R - 3 ? W : r > R - 4 ? G3 : r < 2.5 ? G4 : W;                             // shell with a ring and a dot
+    } else {                                                           // the curved side
+      const cushion = padFirst ? d >= T - 4 : d <= 3;
+      const seam = padFirst ? d === T - 5 : d === 4;
+      c = seam ? K : cushion ? (sy > R * 0.4 ? G3 : G2) : sy > R * 0.4 ? G2 : W;
+    }
+    px(cx + sx, cy + sy, 1, 1, c);
+  }
+}
+
 function drawHeadphones() {
-  const HX = 150, HY = RY + 54, SPAN = 20, CUP = 8;                     // middle point between the cups (on the table); half the gap; cup radius
+  const HX = 191, HY = RY + 50, SPAN = 26, CUP = 14, THICK = 9;        // middle point between the cups (on the table); half the gap; cup radius and thickness
   cable([115, RY + 7, 120, RY + 7, 117, RY + 15, 122, RY + 15]);       // player -> DAC
   px(113, RY + 5, 3, 5, K);                                            // plug in the side of the player
-  cable([147, RY + 11, 162, RY + 12, 187, RY + 12, 187, RY - 4],       // out of the DAC and up,
-        [187, RY - 4, 187, RY - 18, 160, RY - 16, 162, RY],            // round the loop,
-        [162, RY, 164, RY + 14, 187, RY + 14, 187, RY + 28],
-        [187, RY + 28, 187, RY + 42, 184, RY + 52, 172, RY + 50]);     // and down to the right cup
+  cable([147, RY + 11, 157, RY + 13, 151, RY + 24, 139, RY + 26],      // out of the DAC, back under it,
+        [139, RY + 26, 114, RY + 28, 113, RY + 55, 131, RY + 55],      // down in a wide curve,
+        [131, RY + 55, 147, RY + 55, 146, RY + 39, 136, RY + 39],      // round a small loop,
+        [136, RY + 39, 123, RY + 39, 128, RY + 58, 160, RY + 46]);     // and along to the left cup
   box(122, RY + 13, 22, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
   px(128, RY + 15, 12, 1, G3);
   px(124, RY + 15, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
 
-  // headband: a thin strip on its edge, running in an arc from one cup, round the back, to the other
+  // headband: a strip on its edge, running in an arc from one cup, round the back, to the other
   const band = [];
-  for (let k = 0; k <= 240; k++) {
-    const a = Math.PI * k / 240, across = -SPAN * Math.cos(a), back = 52 * Math.sin(a);
+  for (let k = 0; k <= 300; k++) {
+    const a = Math.PI * k / 300, across = -SPAN * Math.cos(a), back = 70 * Math.sin(a);
     band.push([Math.round(HX + across + back * F), Math.round(HY - CUP - back * F), k]);
   }
-  band.forEach(([x, y]) => px(x, y - 2, 2, 4, K));
-  band.forEach(([x, y, k]) => { if (k > 80 && k < 160) px(x, y - 2, 2, 1, G3); });      // a soft highlight along the padded part
+  band.forEach(([x, y]) => px(x - 1, y - 5, 5, 8, K));
+  band.forEach(([x, y, k]) => px(x, y - 4, 3, 6, k > 90 && k < 210 ? G3 : W));       // padded in the middle
+  band.forEach(([x, y, k]) => { if (k > 90 && k < 210) px(x, y - 4, 3, 1, G2); });
+  band.forEach(([x, y, k]) => { if (k === 90 || k === 210) px(x, y - 4, 3, 6, K); });  // where the padding starts and ends
 
-  // the two cups: short upright drums, pad on the inside
-  const pad = (u, v, r) => (r > CUP - 2.5 ? G4 : G3), shell = (u, v, r) => (r > 3 ? K : G3);
-  for (const side of [-1, 1]) {
-    const cx = HX + side * SPAN - 3, cy = HY - CUP;
-    for (let dx = 0; dx < 6; dx++) circle(cx + dx, cy, CUP, () => K, null, 0);
-    circle(cx + 6, cy, CUP, side < 0 ? pad : shell, null, 0);          // the face you can see: the pad on the left cup, the shell on the right
-  }
+  drawCup(HX - SPAN - 4, HY - CUP, CUP, THICK, true);                  // left cup: you see its cushion
+  drawCup(HX + SPAN - 4, HY - CUP, CUP, THICK, false);                 // right cup: you see its shell
 }
 
 // The CD player: a top-loading deck with a platter, a display, transport buttons and a volume knob.
