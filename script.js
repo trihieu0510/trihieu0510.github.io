@@ -469,13 +469,18 @@ function sprite(rows, x, y, colours, flip = false) {
     if (colours[ch]) px(x + (flip ? row.length - 1 - c : c), y + r, 1, 1, colours[ch]);
   }));
 }
-// A cable: a thin black line. It is given as a list of curves, each one
+// Thin lines that sit straight on the page background (the wires, the headphone band) are black
+// with the lights on and white with the lights off, so they never disappear.
+const line = () => (document.documentElement.classList.contains("dark") ? W : K);
+const lineCore = () => (document.documentElement.classList.contains("dark") ? K : W);
+
+// A cable: a thin line. It is given as a list of curves, each one
 // [x0, y0, x1, y1, x2, y2, x3, y3]: from (x0, y0) to (x3, y3), bent towards the two points in between.
 function cable(...curves) {
   for (const [x0, y0, x1, y1, x2, y2, x3, y3] of curves) for (let k = 0; k <= 160; k++) {
     const t = k / 160, u = 1 - t;
     px(Math.round(u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3),
-       Math.round(u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3), 1, 1, K);
+       Math.round(u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3), 1, 1, line());
   }
 }
 
@@ -514,7 +519,7 @@ function drawHeadphones() {
         [36, RY + 50, 70, RY + 48, 100, RY + 57, 128, RY + 54]);       // and back to where it splits in two
   cable([128, RY + 54, 138, RY + 56, 148, RY + 57, 154, RY + 52],      // one wire to the left pad: it reaches the hub behind the pad
         [154, RY + 52, 157, RY + 49, 161, RY + 45, 165, RY + 41]);     // in the same line as the strip
-  px(127, RY + 53, 3, 3, K);
+  px(127, RY + 53, 3, 3, line());
   box(132, RY + 16, 22, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
   px(138, RY + 18, 12, 1, G3);
   px(134, RY + 18, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
@@ -527,9 +532,9 @@ function drawHeadphones() {
   }
   const metal = (from) => {
     const arm = (k) => k < 80 || k > 240;                              // the lower part at each end is an arm; the top is a bare, thinner strip
-    strip.forEach(([x, y, k]) => { if (k >= from && !arm(k)) px(x, y, 2, 2, K); });
-    strip.forEach(([x, y, k]) => { if (k >= from && arm(k)) px(x - 1, y - 1, 3, 3, K); });     // arms: a black edge
-    strip.forEach(([x, y, k]) => { if (k >= from && arm(k)) px(x, y, 1, 1, W); });              // round a white core
+    strip.forEach(([x, y, k]) => { if (k >= from && !arm(k)) px(x, y, 2, 2, line()); });
+    strip.forEach(([x, y, k]) => { if (k >= from && arm(k)) px(x - 1, y - 1, 3, 3, line()); });     // arms: an edge
+    strip.forEach(([x, y, k]) => { if (k >= from && arm(k)) px(x, y, 1, 1, lineCore()); });              // round a core of the other colour
   };
   metal(0);
 
