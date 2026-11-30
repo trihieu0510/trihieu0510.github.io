@@ -523,17 +523,19 @@ function drawHeadphones() {
   px(129, RY + 18, 10, 1, G3);
   px(125, RY + 18, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
 
-  // the metal strip: a horseshoe from the hub of the left pad, round the back, to the hub of the right pad.
-  // A tall arch with fairly straight sides: it runs up past each pad and hooks back in to the hub. The shape is a smooth curve through these points.
+  // The metal strip lies flat on the table: a long U from the hub of the left pad, away from you, round and back
+  // to the hub of the right pad. It is worked out on the table top (across, back) and then drawn in perspective:
+  // a short hook out from each hub, a straight side, and a rounded far end.
   const hl = LX - DEEP - 1, hr = RX2 + DEEP + 1;                       // the two hubs
-  const pts = [[hl, cy], [hl - 9, cy - 2], [hl - 14, cy - 10], [hl - 13, cy - 24], [hl - 5, cy - 37], [hl + 10, cy - 44],
-               [hl + 34, cy - 44], [hl + 50, cy - 38], [hl + 59, cy - 24], [hl + 60, cy - 10], [hl + 54, cy - 2], [hr, cy]];
-  const strip = [], at = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))];
-  for (let i = 0; i < pts.length - 1; i++) for (let j = 0; j < 40; j++) {
-    const t = j / 40, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
-    const smooth = (n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t * t + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t * t * t);
-    strip.push([Math.round(smooth(0)), Math.round(smooth(1)), strip.length * 320 / (40 * (pts.length - 1))]);
-  }
+  const OUT_L = 22, OUT_R = 17, HOOK = 24, SIDE = 46, ROUND = 34;      // how far the sides stand out from the hubs; hook depth; where the sides end; depth of the far end
+  const flat = [];
+  for (let j = 0; j <= 30; j++) { const t = Math.PI / 2 * j / 30; flat.push([hl - OUT_L * Math.sin(t), HOOK - HOOK * Math.cos(t)]); }     // left hook
+  for (let j = 1; j <= 30; j++) flat.push([hl - OUT_L, HOOK + (SIDE - HOOK) * j / 30]);                                              // left side
+  const m = (hl - OUT_L + hr + OUT_R) / 2, w = (hr + OUT_R - hl + OUT_L) / 2;
+  for (let j = 1; j <= 110; j++) { const t = Math.PI * j / 110; flat.push([m - w * Math.cos(t), SIDE + ROUND * Math.sin(t)]); }      // far end
+  for (let j = 1; j <= 30; j++) flat.push([hr + OUT_R, SIDE - (SIDE - HOOK) * j / 30]);                                              // right side
+  for (let j = 1; j <= 30; j++) { const t = Math.PI / 2 * (1 - j / 30); flat.push([hr + OUT_R * Math.sin(t), HOOK - HOOK * Math.cos(t)]); }   // right hook
+  const strip = flat.map(([across, back], i) => [Math.round(across + back * F), Math.round(cy - back * F), i * 320 / (flat.length - 1)]);
   const metal = (part) => {
     const arm = (k) => k < 80 || k > 240;                              // the lower part at each end is an arm; the top is a bare, thinner strip
     strip.forEach(([x, y, k]) => { if (part(k) && !arm(k)) px(x, y, 2, 2, line()); });
