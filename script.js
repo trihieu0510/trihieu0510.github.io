@@ -563,11 +563,11 @@ function drawHeadphones() {
   drum(LX, cy, PAD, THIN, foamSide, foamFace, true, 0.55);             // the left pad is turned in less: a narrow oval face and more of its foam edge
   drum(RX2, cy, PAD, DEEP, foamSide, foamFace);
   metal((k) => k < 70 || k > 250);                                     // the ends of the band lie over the pads
-  cable([128, RY + 54, 142, RY + 56, 164, RY + 59, 166, RY + 52],             // one wire runs along the front
-        [166, RY + 52, 166, RY + 48, 166, RY + 43, 166, RY + 38]);            // and straight up to the left hub, in the line of the band
-  cable([128, RY + 54, 146, RY + 59, 176, RY + 59, 188, RY + 58],             // the other does the same
-        [188, RY + 58, 198, RY + 56, 189, RY + 46, 195, RY + 42],
-        [195, RY + 42, 199, RY + 40, 204, RY + 39, 209, RY + 38]);            // to the right hub
+  cable([128, RY + 54, 146, RY + 58, 189, RY + 59, 182, RY + 50],             // one wire runs along the front, turns,
+        [182, RY + 50, 177, RY + 46, 171, RY + 42, 166, RY + 38]);            // and meets the left hub in a straight line that carries on the arc of the band
+  cable([128, RY + 54, 146, RY + 59, 178, RY + 59, 188, RY + 56],             // the other does the same on its side:
+        [188, RY + 56, 194, RY + 54, 188, RY + 49, 196, RY + 45],
+        [196, RY + 45, 201, RY + 43, 205, RY + 40, 210, RY + 38]);            // a straight line into the right hub, carrying on the arc
   drum(LX - THIN, cy, HUB, 2, hubColour, hubColour, true, 0.55);
   drum(RX2 + DEEP, cy, HUB, 2, hubColour, hubColour);
 }
