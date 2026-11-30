@@ -149,7 +149,7 @@ const DISCS = [
       <h2>Games</h2>
       <dl class="games">
         <dt>Solo</dt><dd>Dead Cells</dd><dd>Hades I / II</dd><dd>Moonlighter</dd>
-        <dt>Competitive</dt><dd>League of Legends</dd><dd>Valorant</dd><dd>Brawl Stars</dd>
+        <dt>Competitive</dt><dd>League of Legends</dd><dd>Brawl Stars</dd>
       </dl>`
   },
   {
