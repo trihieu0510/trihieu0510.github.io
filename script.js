@@ -370,52 +370,36 @@ function cable(...curves) {
   });
 }
 
-// A pair of headphones on the table next to the player, plugged in through a small DAC.
-// The long cable makes a loop before it reaches the left cup.
-const CUP = [
-  "..#######..",
-  ".#wwwwwpp#.",
-  "#gwwwwwppp#",
-  "#gwwwwwppp#",
-  "#gwwwwwppp#",
-  "#gwwwwwppp#",
-  "#gwwwwwppp#",
-  "#gwwswwppp#",
-  "#gwwswwppp#",
-  "#gwwswwppp#",
-  "#gwwswwppp#",
-  "#gwwwwwppp#",
-  "#gwwwwwppp#",
-  "#gwwwwwppp#",
-  "#gwwwwwppp#",
-  "#gwwwwwppp#",
-  ".#wwwwwpp#.",
-  "..#######.."
-];
+// A pair of black headphones lying flat on the table next to the player, plugged in through a small DAC.
+// They are drawn in the same perspective as the player: the cups are flat pucks, the headband arcs behind them.
 const RED = "#e5332a";            // the one coloured pixel on the page: the DAC's light
 function drawHeadphones() {
-  const HX = 168, HY = RY + 40;                                        // middle of the headband's arch, level with the cups
+  const HX = 150, HY = RY + 51, SPAN = 20, CUP = 11, TALL = 6;         // middle point between the cups; half the gap; cup radius and height
   cable([115, RY + 7, 120, RY + 7, 117, RY + 15, 122, RY + 15]);       // player -> DAC
   px(113, RY + 5, 3, 5, K);                                            // plug in the side of the player
-  cable([147, RY + 11, 157, RY + 12, 152, RY + 23, 140, RY + 24],      // out of the DAC, back under it,
-        [140, RY + 24, 112, RY + 26, 110, RY + 56, 131, RY + 56],      // down in a wide curve,
-        [131, RY + 56, 145, RY + 56, 144, RY + 41, 134, RY + 41],      // round the loop,
-        [134, RY + 41, 122, RY + 41, 126, RY + 58, 151, RY + 56]);     // and along to the left cup
+  cable([147, RY + 11, 162, RY + 12, 187, RY + 12, 187, RY - 4],       // out of the DAC and up,
+        [187, RY - 4, 187, RY - 18, 160, RY - 16, 162, RY],            // round the loop,
+        [162, RY, 164, RY + 14, 187, RY + 14, 187, RY + 28],
+        [187, RY + 28, 187, RY + 40, 186, RY + 46, 178, RY + 48]);     // and down to the right cup
   box(122, RY + 13, 22, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
   px(128, RY + 15, 12, 1, G3);
   px(124, RY + 15, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
 
-  const arch = [];                                                     // the headband: half an ellipse
-  for (let k = 0; k <= 160; k++) {
-    const a = Math.PI * k / 160;
-    arch.push([Math.round(HX - 0.5 - 16.5 * Math.cos(a)), Math.round(HY - 22 * Math.sin(a)), k]);
+  // headband: a strip standing on its edge, running in an arc from one cup round the back to the other
+  const band = [];
+  for (let k = 0; k <= 240; k++) {
+    const a = Math.PI * k / 240, across = -SPAN * Math.cos(a), back = 52 * Math.sin(a);
+    band.push([Math.round(HX + across + back * F), Math.round(HY - back * F), k]);
   }
-  arch.forEach(([x, y]) => px(x - 1, y - 1, 5, 5, K));
-  arch.forEach(([x, y]) => px(x, y, 3, 3, W));
-  arch.forEach(([x, y, k]) => { if (k > 48 && k < 112) px(x, y, 3, 3, G4); });   // padded in the middle
-  const ink = { "#": K, w: W, g: G2, s: G3, p: G4 };
-  sprite(CUP, HX - 22, HY - 4, ink);
-  sprite(CUP, HX + 12, HY - 4, ink, true);
+  band.forEach(([x, y]) => px(x - 1, y - 5, 3, 4, K));
+  band.forEach(([x, y, k]) => { if (k > 80 && k < 160) px(x, y - 4, 1, 1, G3); });      // a soft highlight along the padded part
+
+  // the two cups, ear pads facing up
+  for (const cx of [HX - SPAN, HX + SPAN]) {
+    for (let h = 0; h < TALL; h++) circle(cx, HY - h, CUP, () => K);
+    circle(cx, HY - TALL, CUP, (u, v, r) => (r > 9 ? K : r > 4.5 ? G4 : K));
+    px(cx - CUP - 1, HY - 3, 1, 2, G3);                                // a glint on the side
+  }
 }
 
 // The CD player: a top-loading deck with a platter, a display, transport buttons and a volume knob.
