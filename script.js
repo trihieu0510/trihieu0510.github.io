@@ -331,6 +331,7 @@ function drawCase(j, pop) {
   const last = j + 1 >= DISCS.length || !onShelf(j + 1);
   // the top always shows a little; the side shows only as far as the case is pulled out, so it stops at the next case
   box(x, y, SW, SH, D, st.paper, G1, G2, 2 + pop, last ? 3 + pop : pop);
+  if (pop && !last) px(x + SW - 1 + pop, y - pop, 1, SH, K);                  // a black edge where the side meets the next case
   px(x + 1, y + 1, SW - 2, 2, W); px(x + 1, y + 3, SW - 2, 1, G3);            // clear plastic ends
   px(x + 1, in1 + 1, SW - 2, 2, W); px(x + 1, in1, SW - 2, 1, G3);
   px(x + 3, y + 1, 1, 2, G2); px(x + SW - 4, y + 1, 1, 2, G2);                // the little teeth that hold the paper
