@@ -354,56 +354,46 @@ function sprite(rows, x, y, colours, flip = false) {
     if (colours[ch]) px(x + (flip ? row.length - 1 - c : c), y + r, 1, 1, colours[ch]);
   }));
 }
-// A cable: grey with a black outline. It is given as a list of curves, each one
+// A cable: a plain grey line. It is given as a list of curves, each one
 // [x0, y0, x1, y1, x2, y2, x3, y3]: from (x0, y0) to (x3, y3), bent towards the two points in between.
-// Drawn point by point, so where the cable crosses itself the later part lies on top.
 function cable(...curves) {
-  const pts = [];
   for (const [x0, y0, x1, y1, x2, y2, x3, y3] of curves) for (let k = 0; k <= 120; k++) {
     const t = k / 120, u = 1 - t;
-    pts.push([Math.round(u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3),
-              Math.round(u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3)]);
+    px(Math.round(u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3),
+       Math.round(u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3), 2, 2, G3);
   }
-  pts.forEach(([x, y], k) => {
-    px(x - 1, y - 1, 3, 3, K);
-    for (let j = Math.max(0, k - 12); j <= k; j++) px(pts[j][0], pts[j][1], 1, 1, G3);
-  });
 }
 
-// A pair of old Walkman-style headphones on the table next to the player, plugged in through a small DAC:
-// a thin steel headband lying on the table, and two small foam-padded cups standing upright at its ends.
+// A pair of slim black headphones lying on the table next to the player, plugged in through a small DAC.
+// The thin headband arcs round the back; the two small cups stand upright at its ends, facing each other.
 const RED = "#e5332a";            // the one coloured pixel on the page: the DAC's light
 function drawHeadphones() {
-  const HX = 150, HY = RY + 54, SPAN = 20, CUP = 8;                    // middle point between the cups (on the table); half the gap; cup radius
+  const HX = 150, HY = RY + 54, SPAN = 20, CUP = 8;                     // middle point between the cups (on the table); half the gap; cup radius
   cable([115, RY + 7, 120, RY + 7, 117, RY + 15, 122, RY + 15]);       // player -> DAC
   px(113, RY + 5, 3, 5, K);                                            // plug in the side of the player
   cable([147, RY + 11, 162, RY + 12, 187, RY + 12, 187, RY - 4],       // out of the DAC and up,
         [187, RY - 4, 187, RY - 18, 160, RY - 16, 162, RY],            // round the loop,
         [162, RY, 164, RY + 14, 187, RY + 14, 187, RY + 28],
-        [187, RY + 28, 187, RY + 42, 186, RY + 50, 178, RY + 50]);     // and down to the right cup
+        [187, RY + 28, 187, RY + 42, 184, RY + 52, 172, RY + 50]);     // and down to the right cup
   box(122, RY + 13, 22, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
   px(128, RY + 15, 12, 1, G3);
   px(124, RY + 15, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
 
-  // headband: a thin steel strip that runs in an arc from one cup, round the back, to the other
+  // headband: a thin strip on its edge, running in an arc from one cup, round the back, to the other
+  const band = [];
   for (let k = 0; k <= 240; k++) {
-    const a = Math.PI * k / 240, across = -SPAN * Math.cos(a), back = 56 * Math.sin(a);
-    px(Math.round(HX + across + back * F), Math.round(HY - 2 - back * F), 2, 2, K);
+    const a = Math.PI * k / 240, across = -SPAN * Math.cos(a), back = 52 * Math.sin(a);
+    band.push([Math.round(HX + across + back * F), Math.round(HY - CUP - back * F), k]);
   }
+  band.forEach(([x, y]) => px(x, y - 2, 2, 4, K));
+  band.forEach(([x, y, k]) => { if (k > 80 && k < 160) px(x, y - 2, 2, 1, G3); });      // a soft highlight along the padded part
 
-  // the two cups stand upright, facing you: a round foam pad on a thin black cap
+  // the two cups: short upright drums, pad on the inside
+  const pad = (u, v, r) => (r > CUP - 2.5 ? G4 : G3), shell = (u, v, r) => (r > 3 ? K : G3);
   for (const side of [-1, 1]) {
-    const cx = HX + side * SPAN, cy = HY - CUP;
-    for (let y = -CUP; y <= CUP; y++) for (let x = -CUP; x <= CUP; x++) {
-      const r = Math.hypot(x, y);
-      if (r > CUP + 0.3) continue;
-      px(cx + x + 2, cy + y - 2, 1, 1, K); px(cx + x + 1, cy + y - 1, 1, 1, K);       // the cap behind the pad
-    }
-    for (let y = -CUP; y <= CUP; y++) for (let x = -CUP; x <= CUP; x++) {
-      const r = Math.hypot(x, y);
-      if (r > CUP + 0.3) continue;
-      px(cx + x, cy + y, 1, 1, r > CUP - 0.8 ? K : r < 2 ? K : (x + y) % 2 === 0 && r < CUP - 2 ? G3 : G4);   // foam, with a little texture
-    }
+    const cx = HX + side * SPAN - 3, cy = HY - CUP;
+    for (let dx = 0; dx < 6; dx++) circle(cx + dx, cy, CUP, () => K, null, 0);
+    circle(cx + 6, cy, CUP, side < 0 ? pad : shell, null, 0);          // the face you can see: the pad on the left cup, the shell on the right
   }
 }
 
