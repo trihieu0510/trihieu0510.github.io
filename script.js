@@ -391,9 +391,10 @@ function drawHeadphones() {
   cable([115, RY + 7, 120, RY + 7, 117, RY + 15, 122, RY + 15]);       // player -> DAC
   px(113, RY + 5, 3, 5, K);                                            // plug in the side of the player
   cable([147, RY + 11, 158, RY + 14, 150, RY + 24, 136, RY + 24],      // out of the DAC, back under it,
-        [136, RY + 24, 116, RY + 24, 111, RY + 44, 125, RY + 50]);     // and round to where it splits in two
-  cable([125, RY + 50, 138, RY + 55, 138, RY + 38, 158, RY + 38]);     // one loose wire to the hub behind the left pad
-  px(124, RY + 49, 3, 3, K);
+        [136, RY + 24, 114, RY + 24, 110, RY + 44, 122, RY + 52]);     // and round to where it splits in two
+  cable([122, RY + 52, 130, RY + 54, 142, RY + 55, 148, RY + 50],      // one wire to the left pad: it reaches the hub behind the pad
+        [148, RY + 50, 152, RY + 46, 156, RY + 42, 160, RY + 38]);     // in the same line as the strip
+  px(121, RY + 51, 3, 3, K);
   box(122, RY + 13, 22, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
   px(128, RY + 15, 12, 1, G3);
   px(124, RY + 15, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
@@ -417,9 +418,9 @@ function drawHeadphones() {
   drum(RX2, cy, PAD, DEEP, foamSide, foamFace);                        // right pad: its hub faces you
   drum(RX2 + DEEP, cy, HUB, 3, hubSide, hubFace);
   metal(290);                                                          // the end of the strip, fixed to that hub
-  cable([RX2 + DEEP + 4, cy + 2, 234, RY + 42, 233, RY + 58, 212, RY + 57],   // the other wire: out of the right hub,
-        [212, RY + 57, 190, RY + 56, 172, RY + 59, 152, RY + 57],             // a long loose run along the front,
-        [152, RY + 57, 141, RY + 56, 135, RY + 53, 126, RY + 50]);            // and back to where the two join
+  cable([RX2 + DEEP + 3, cy + 1, 216, RY + 43, 212, RY + 47, 208, RY + 51],   // the other wire: out of the right hub, carrying on in the line of the strip,
+        [208, RY + 51, 202, RY + 57, 190, RY + 58, 176, RY + 58],             // then a long loose run along the front,
+        [176, RY + 58, 158, RY + 59, 136, RY + 59, 122, RY + 52]);            // and back to where the two join
 }
 
 // The CD player: a top-loading deck with a platter, a display, transport buttons and a volume knob.
