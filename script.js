@@ -507,29 +507,32 @@ function drum(cx, cy, R, T, side, face, flip = false) {
 }
 
 function drawHeadphones() {
-  const LX = 170, RX2 = 198, HY = RY + 50, PAD = 12, DEEP = 7, HUB = 4;   // the inner end of each pad (left pad: its right; right pad: its left); the table under them; pad radius and thickness; hub radius
+  const LX = 174, RX2 = 202, HY = RY + 50, PAD = 12, DEEP = 7, HUB = 4;   // the inner end of each pad (left pad: its right; right pad: its left); the table under them; pad radius and thickness; hub radius
   const cy = HY - PAD;
   // the plug, pushed right into the side of the player: socket, black body, then the wire to the DAC
   px(113, RY + 3, 1, 9, K);
   px(114, RY + 4, 7, 7, K); px(115, RY + 5, 5, 1, G4);
   px(121, RY + 6, 2, 3, G4);
-  cable([123, RY + 7, 130, RY + 7, 126, RY + 18, 132, RY + 18]);
-  cable([157, RY + 14, 166, RY + 17, 156, RY + 28, 136, RY + 28],      // out of the DAC, back under it,
-        [136, RY + 28, 100, RY + 29, 62, RY + 25, 32, RY + 30],        // all the way along the front of the player,
-        [32, RY + 30, 6, RY + 34, 8, RY + 52, 36, RY + 50],            // round in a turn,
+  cable([123, RY + 7, 133, RY + 8, 136, RY + 18, 130, RY + 21]);       // down to the DAC, which sits just in front
+  cable([145, RY + 23, 153, RY + 26, 148, RY + 35, 132, RY + 34],      // out of the DAC, back under it,
+        [132, RY + 34, 100, RY + 34, 62, RY + 28, 32, RY + 32],        // all the way along the front of the player,
+        [32, RY + 32, 6, RY + 35, 8, RY + 52, 36, RY + 50],            // round in a turn,
         [36, RY + 50, 70, RY + 48, 100, RY + 57, 128, RY + 54]);       // and back to where it splits in two
   px(127, RY + 53, 3, 3, line());
-  box(132, RY + 16, 22, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
-  px(138, RY + 18, 12, 1, G3);
-  px(134, RY + 18, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
+  box(118, RY + 24, 22, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
+  px(124, RY + 26, 12, 1, G3);
+  px(120, RY + 26, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
 
-  // the metal strip: from the hub of the left pad, round the back, to the hub of the right pad.
-  // It is a horseshoe: widest in the middle, with both ends bending inwards to the pads.
-  const x0 = LX - DEEP - 1, x1 = RX2 + DEEP + 1, mid = (x0 + x1) / 2, half = (x1 - x0) / 2, strip = [];
-  const BEND = 0.85, wide = half / Math.cos(BEND), deep = 80 / (1 + Math.sin(BEND));
-  for (let k = 0; k <= 320; k++) {
-    const a = -BEND + (Math.PI + 2 * BEND) * k / 320, back = deep * (Math.sin(a) + Math.sin(BEND));
-    strip.push([Math.round(mid - wide * Math.cos(a) + back * F), Math.round(cy - back * F), k]);
+  // the metal strip: a horseshoe from the hub of the left pad, round the back, to the hub of the right pad.
+  // It swings out past each pad and hooks back in to the hub. The shape is a smooth curve through these points.
+  const hl = LX - DEEP - 1, hr = RX2 + DEEP + 1;                       // the two hubs
+  const pts = [[hl, cy], [hl - 9, cy - 3], [hl - 14, cy - 11], [hl - 7, cy - 21], [hl + 13, cy - 29], [hl + 39, cy - 32],
+               [hl + 63, cy - 29], [hl + 76, cy - 19], [hl + 75, cy - 8], [hl + 63, cy - 2], [hr, cy]];
+  const strip = [], at = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))];
+  for (let i = 0; i < pts.length - 1; i++) for (let j = 0; j < 40; j++) {
+    const t = j / 40, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const smooth = (n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t * t + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t * t * t);
+    strip.push([Math.round(smooth(0)), Math.round(smooth(1)), strip.length * 320 / 400]);
   }
   const metal = (part) => {
     const arm = (k) => k < 80 || k > 240;                              // the lower part at each end is an arm; the top is a bare, thinner strip
@@ -544,13 +547,13 @@ function drawHeadphones() {
   const foamSide = (sy) => (sy > PAD * 0.35 ? G2 : sy > -PAD * 0.3 ? G1 : W), foamFace = () => W, hubColour = () => G4;
   drum(LX, cy, PAD, DEEP, foamSide, foamFace, true);
   drum(RX2, cy, PAD, DEEP, foamSide, foamFace);
-  metal((k) => k < 60 || k > 260);                                     // the ends of the band lie over the pads
-  cable([128, RY + 54, 140, RY + 55, 152, RY + 59, 166, RY + 58],             // one wire runs along the front,
-        [166, RY + 58, 180, RY + 57, 186, RY + 52, 180, RY + 47],             // comes up between the pads
-        [180, RY + 47, 175, RY + 44, 168, RY + 41, 162, RY + 38]);            // and across to the left hub, in the line of the band
-  cable([128, RY + 54, 146, RY + 59, 172, RY + 60, 184, RY + 58],             // the other does the same
-        [184, RY + 58, 194, RY + 56, 184, RY + 46, 190, RY + 42],
-        [190, RY + 42, 194, RY + 40, 200, RY + 39, 206, RY + 38]);            // to the right hub
+  metal((k) => k < 70 || k > 250);                                     // the ends of the band lie over the pads
+  cable([128, RY + 54, 140, RY + 55, 156, RY + 58, 170, RY + 57],             // one wire runs along the front,
+        [170, RY + 57, 184, RY + 56, 190, RY + 51, 185, RY + 46],             // comes up between the pads
+        [185, RY + 46, 180, RY + 43, 173, RY + 40, 167, RY + 38]);            // and across to the left hub, in the line of the band
+  cable([128, RY + 54, 146, RY + 59, 176, RY + 59, 188, RY + 58],             // the other does the same
+        [188, RY + 58, 198, RY + 56, 189, RY + 46, 195, RY + 42],
+        [195, RY + 42, 199, RY + 40, 204, RY + 39, 209, RY + 38]);            // to the right hub
   drum(LX - DEEP, cy, HUB, 2, hubColour, hubColour, true);
   drum(RX2 + DEEP, cy, HUB, 2, hubColour, hubColour);
 }
