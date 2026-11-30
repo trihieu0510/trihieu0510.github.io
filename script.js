@@ -530,7 +530,7 @@ function drawHeadphones() {
   px(114, RY + 4, 7, 7, K); px(115, RY + 5, 5, 1, G4);
   px(121, RY + 6, 2, 3, G4);
   cable([123, RY + 7, 128, RY + 8, 118, RY + 16, 124, RY + 18]);       // into the near end of the DAC
-  cable([147, RY + 16, 152, RY + 19, 150, RY + 28, 136, RY + 29],      // out of its far end, curving back,
+  cable([147, RY + 16, 151, RY + 18, 149, RY + 28, 136, RY + 29],      // out of its far end, curving back,
         [136, RY + 29, 100, RY + 30, 62, RY + 26, 32, RY + 31],        // all the way along the front of the player,
         [32, RY + 31, 6, RY + 35, 8, RY + 52, 36, RY + 50],            // round in a turn,
         [36, RY + 50, 70, RY + 48, 100, RY + 57, 128, RY + 54]);       // and back to where it splits in two
@@ -539,21 +539,15 @@ function drawHeadphones() {
   px(129, RY + 18, 10, 1, G3);
   px(125, RY + 18, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
 
-  // The metal strip: out to the left of the left hub, up the outside of that pad, over in a wide arc,
-  // down the far right, and in to the right hub from the right. Four smooth curves joined end to end;
-  // each is [start, pull, pull, end] and they share their directions where they meet, so there are no corners.
+  // The metal strip is one clean arc: part of a single ellipse that passes through both hubs.
+  // It leaves each hub heading outwards, so it runs up the outside of the pads and over the top.
   const hl = LX - THIN - 1, hr = RX2 + DEEP + 1;                       // the two hubs
-  const curves = [
-    [[hl, cy], [hl - 5, cy], [hl - 9, cy - 3], [hl - 9, cy - 10]],                        // out of the left hub and round, to head up
-    [[hl - 9, cy - 10], [hl - 9, cy - 31], [hl + 2, cy - 42], [hl + 24, cy - 42]],        // up the left side and over to the top
-    [[hl + 24, cy - 42], [hl + 52, cy - 42], [hl + 73, cy - 41], [hl + 73, cy - 24]],     // along the top and round to the right side
-    [[hl + 73, cy - 24], [hl + 73, cy - 7], [hl + 62, cy], [hr, cy]]                      // down the right side and in to the right hub
-  ];
-  const along = [];
-  for (const [a, b, c, d] of curves) for (let j = 0; j <= 120; j++) {
-    const t = j / 120, u = 1 - t, pt = (n) => u * u * u * a[n] + 3 * u * u * t * b[n] + 3 * u * t * t * c[n] + t * t * t * d[n];
-    along.push([pt(0), pt(1)]);
-  }
+  const WIDE = 34, TOP = 42;                                           // half the width of the ellipse; how high the arc rises above the hubs
+  const half = (hr - hl) / 2, mid = (hl + hr) / 2;
+  const sink = Math.sqrt(1 - (half / WIDE) ** 2);                      // how far below the middle of the ellipse the hubs sit (as a share of its height)
+  const tall = TOP / (1 + sink), my = cy - tall * sink;                // half the height of the ellipse; its middle
+  const from = Math.PI + Math.asin(sink), to = -Math.asin(sink), along = [];   // from the left hub, over the top, to the right hub
+  for (let j = 0; j <= 600; j++) { const a = from + (to - from) * j / 600; along.push([mid + WIDE * Math.cos(a), my - tall * Math.sin(a)]); }
   const strip = tidy(along.map(([x, y], i) => [Math.round(x), Math.round(y), i * 320 / (along.length - 1)]));
   const metal = (part) => {
     const arm = (k) => k < 80 || k > 240;                              // the lower part at each end is an arm; the top is a bare, thinner strip
