@@ -365,46 +365,57 @@ function cable(...curves) {
               Math.round(u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3)]);
   }
   pts.forEach(([x, y], k) => {
-    px(x - 1, y - 1, 4, 4, K);
-    for (let j = Math.max(0, k - 12); j <= k; j++) px(pts[j][0], pts[j][1], 2, 2, G3);
+    px(x - 1, y - 1, 3, 3, K);
+    for (let j = Math.max(0, k - 12); j <= k; j++) px(pts[j][0], pts[j][1], 1, 1, G3);
   });
 }
 
-// A pair of in-ear monitors on the table next to the player, plugged in through a small DAC.
-// The long cable makes a loop before it reaches the earpieces.
-const IEM = [
-  ".....###########.....",
-  "....#wwwwwwwwwww##...",
-  "...#wwwwwwwwwwwwww#..",
-  "...#wwwgwwwgwwwwwww#.",
-  ".###wwgwwwgwwwgwwww#.",
-  "#tt#wgwwwgwwwgwwwww#.",
-  "#ttnnwwwgwwwgwwwws#..",
-  "#tt#wwwgwwwgwwwws#...",
-  ".###wwwwwwwwwwss#....",
-  "....#wwwwwwwsss#.....",
-  ".....#wwwwwss##......",
-  "......##wwss#........",
-  "........####........."
+// A pair of headphones on the table next to the player, plugged in through a small DAC.
+// The long cable makes a loop before it reaches the left cup.
+const CUP = [
+  "..#######..",
+  ".#wwwwwpp#.",
+  "#gwwwwwppp#",
+  "#gwwwwwppp#",
+  "#gwwwwwppp#",
+  "#gwwwwwppp#",
+  "#gwwwwwppp#",
+  "#gwwswwppp#",
+  "#gwwswwppp#",
+  "#gwwswwppp#",
+  "#gwwswwppp#",
+  "#gwwwwwppp#",
+  "#gwwwwwppp#",
+  "#gwwwwwppp#",
+  "#gwwwwwppp#",
+  "#gwwwwwppp#",
+  ".#wwwwwpp#.",
+  "..#######.."
 ];
 const RED = "#e5332a";            // the one coloured pixel on the page: the DAC's light
-function drawEarphones() {
-  const ink = { "#": K, w: W, g: G3, s: G2, n: G4, t: G3 };
+function drawHeadphones() {
+  const HX = 168, HY = RY + 40;                                        // middle of the headband's arch, level with the cups
   cable([115, RY + 7, 120, RY + 7, 117, RY + 15, 122, RY + 15]);       // player -> DAC
   px(113, RY + 5, 3, 5, K);                                            // plug in the side of the player
-  cable([147, RY + 11, 162, RY + 12, 187, RY + 12, 187, RY - 4],       // out of the DAC and up,
-        [187, RY - 4, 187, RY - 18, 160, RY - 16, 162, RY],            // round the loop,
-        [162, RY, 164, RY + 16, 186, RY + 18, 184, RY + 30],
-        [184, RY + 30, 182, RY + 42, 170, RY + 38, 162, RY + 34]);     // and back towards the player
+  cable([147, RY + 11, 157, RY + 12, 152, RY + 23, 140, RY + 24],      // out of the DAC, back under it,
+        [140, RY + 24, 112, RY + 26, 110, RY + 56, 131, RY + 56],      // down in a wide curve,
+        [131, RY + 56, 145, RY + 56, 144, RY + 41, 134, RY + 41],      // round the loop,
+        [134, RY + 41, 122, RY + 41, 126, RY + 58, 151, RY + 56]);     // and along to the left cup
   box(122, RY + 13, 22, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
   px(128, RY + 15, 12, 1, G3);
   px(124, RY + 15, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
-  cable([159, RY + 33, 152, RY + 24, 140, RY + 17, 134, RY + 24]);     // to the first earpiece
-  cable([160, RY + 36, 163, RY + 43, 153, RY + 33, 148, RY + 40]);     // to the second earpiece
-  px(157, RY + 31, 6, 7, K); px(158, RY + 32, 4, 5, G4);               // splitter
-  px(132, RY + 24, 5, 3, K); px(146, RY + 40, 5, 3, K);                // the connectors on top of each shell
-  sprite(IEM, 120, RY + 27, ink);                                      // both lie flat, ear tips pointing left
-  sprite(IEM, 134, RY + 43, ink);
+
+  const arch = [];                                                     // the headband: half an ellipse
+  for (let k = 0; k <= 160; k++) {
+    const a = Math.PI * k / 160;
+    arch.push([Math.round(HX - 0.5 - 16.5 * Math.cos(a)), Math.round(HY - 22 * Math.sin(a)), k]);
+  }
+  arch.forEach(([x, y]) => px(x - 1, y - 1, 5, 5, K));
+  arch.forEach(([x, y]) => px(x, y, 3, 3, W));
+  arch.forEach(([x, y, k]) => { if (k > 48 && k < 112) px(x, y, 3, 3, G4); });   // padded in the middle
+  const ink = { "#": K, w: W, g: G2, s: G3, p: G4 };
+  sprite(CUP, HX - 22, HY - 4, ink);
+  sprite(CUP, HX + 12, HY - 4, ink, true);
 }
 
 // The CD player: a top-loading deck with a platter, a display, transport buttons and a volume knob.
@@ -449,7 +460,7 @@ function drawReader(display, ledOn, now = 0) {
     if (r <= 4.5) px(RX + 96 + x, RY + 9 + y, 1, 1, r > 3.5 ? K : x + y < -2 ? W : G1);
   }
   px(RX + 96, RY + 6, 1, 3, K);                                        // knob marker
-  drawEarphones();
+  drawHeadphones();
 }
 
 // Where the disc is during its trip: 0 = inside its case, 1 = in the reader.
