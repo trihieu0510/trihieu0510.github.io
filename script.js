@@ -274,12 +274,15 @@ function circle(cx, cy, R, colour, clip, tilt = 1) {
 function drawDisc(cx, cy, angle, clip, tilt = 1) {
   circle(cx + (tilt < 0.5 ? 1 : 0), cy + (tilt < 0.5 ? 0 : 1), DISC_R, () => K, clip, tilt);   // thickness
   circle(cx, cy, DISC_R, (u, v, r) => {
-    if (r < 5) return K;                                // hole
-    if (r < 13) return G2;                              // hub
-    let a = (Math.atan2(v, u) - angle) % Math.PI;       // two opposite light streaks
+    if (r < 3.5) return K;                              // hole
+    if (r < 5) return G3;                               // its ring
+    if (r < 11) return W;                               // clear plastic hub
+    if (r < 12.5) return G3;                            // where the silver begins
+    if (r > DISC_R - 2.5) return G1;                    // clear outer rim
+    let a = (Math.atan2(v, u) - angle) % Math.PI;       // silver, with two opposite streaks of light
     if (a < 0) a += Math.PI;
-    const d = Math.min(a, Math.PI - a);
-    return d < 0.2 ? G3 : d < 0.42 ? G1 : W;
+    const d = Math.min(a, Math.PI - a), across = Math.abs(a - Math.PI / 2);
+    return d < 0.13 ? W : d < 0.3 ? G1 : across < 0.1 ? G1 : G2;
   }, clip, tilt);
 }
 
@@ -388,18 +391,22 @@ function drum(cx, cy, R, T, side, face) {
 function drawHeadphones() {
   const LX = 166, RX2 = 211, HY = RY + 50, PAD = 9, DEEP = 4, HUB = 3;    // left end of each pad; the table under them; pad radius and thickness; hub radius
   const cy = HY - PAD;
-  cable([115, RY + 7, 120, RY + 7, 117, RY + 15, 122, RY + 15]);       // player -> DAC
-  px(113, RY + 5, 3, 5, K);                                            // plug in the side of the player
-  cable([147, RY + 11, 158, RY + 14, 152, RY + 27, 132, RY + 28],      // out of the DAC, back under it,
-        [132, RY + 28, 100, RY + 29, 62, RY + 25, 32, RY + 30],        // all the way along the front of the player,
+  // the plug in the side of the player: socket, metal tip, black body, then the wire to the DAC
+  px(113, RY + 4, 1, 7, K);
+  px(114, RY + 6, 4, 3, K); px(114, RY + 7, 4, 1, G2);
+  px(118, RY + 4, 7, 7, K); px(119, RY + 5, 5, 1, G4);
+  px(125, RY + 6, 2, 3, G4);
+  cable([127, RY + 7, 132, RY + 7, 127, RY + 18, 132, RY + 18]);
+  cable([157, RY + 14, 166, RY + 17, 156, RY + 28, 136, RY + 28],      // out of the DAC, back under it,
+        [136, RY + 28, 100, RY + 29, 62, RY + 25, 32, RY + 30],        // all the way along the front of the player,
         [32, RY + 30, 6, RY + 34, 8, RY + 52, 36, RY + 50],            // round in a turn,
         [36, RY + 50, 70, RY + 48, 100, RY + 57, 128, RY + 54]);       // and back to where it splits in two
   cable([128, RY + 54, 138, RY + 56, 148, RY + 57, 154, RY + 52],      // one wire to the left pad: it reaches the hub behind the pad
         [154, RY + 52, 157, RY + 49, 161, RY + 45, 165, RY + 41]);     // in the same line as the strip
   px(127, RY + 53, 3, 3, K);
-  box(122, RY + 13, 22, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
-  px(128, RY + 15, 12, 1, G3);
-  px(124, RY + 15, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
+  box(132, RY + 16, 22, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
+  px(138, RY + 18, 12, 1, G3);
+  px(134, RY + 18, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
 
   // the metal strip: from the hub of the left pad, round the back, to the hub of the right pad
   const x0 = LX - 2, x1 = RX2 + DEEP + 3, mid = (x0 + x1) / 2, half = (x1 - x0) / 2, strip = [];
@@ -437,7 +444,8 @@ function drawReader(display, ledOn, now = 0) {
 
   // top: hinge blocks at the back, then the platter well
   px(RX + D + 16, RY - D - 2, 14, 2, K); px(RX + D + RW - 32, RY - D - 2, 14, 2, K);
-  circle(WELL.x, WELL.y, DISC_R + 4, (u, v, r) => (r > DISC_R + 1 ? G1 : r > DISC_R - 3 ? G3 : r < 3 ? K : r < 9 ? W : r < 12 ? G3 : G2));
+  circle(WELL.x, WELL.y, DISC_R + 4, (u, v, r) =>                      // an empty tray: a pale recess with a spindle in the middle
+    (r > DISC_R + 1 ? G1 : r > DISC_R ? G4 : r > DISC_R - 3 ? (v > 0 ? G2 : W) : r < 2.5 ? K : r < 6 ? G2 : r < 7.2 ? G4 : W));
 
   // front: a darker base strip, the display, three transport buttons, a light and a volume knob
   px(RX + 1, RY + RH - 4, RW - 2, 3, G2);
