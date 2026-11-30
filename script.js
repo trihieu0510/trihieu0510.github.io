@@ -428,9 +428,9 @@ function drawHeadphones() {
   }
   const metal = (from) => {
     const arm = (k) => k < 80 || k > 240;                              // the lower part at each end is an arm; the top is a bare, thinner strip
-    strip.forEach(([x, y, k]) => { if (k >= from && !arm(k)) px(x, y, 2, 2, G4); });
+    strip.forEach(([x, y, k]) => { if (k >= from && !arm(k)) px(x, y, 2, 2, K); });
     strip.forEach(([x, y, k]) => { if (k >= from && arm(k)) px(x - 1, y - 1, 3, 3, K); });     // arms: a black edge
-    strip.forEach(([x, y, k]) => { if (k >= from && arm(k)) px(x, y, 1, 1, G1); });             // round a light core
+    strip.forEach(([x, y, k]) => { if (k >= from && arm(k)) px(x, y, 1, 1, W); });              // round a white core
   };
   metal(0);
 
