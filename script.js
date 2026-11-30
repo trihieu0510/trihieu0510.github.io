@@ -380,7 +380,7 @@ function drum(cx, cy, R, T, side, face) {
     const d = slice(sx, sy);
     if (d < 0) continue;
     const outline = slice(sx - 1, sy) < 0 || slice(sx + 1, sy) < 0 || slice(sx, sy - 1) < 0 || slice(sx, sy + 1) < 0;
-    const rim = d === T && where(sx - T - 1, sy) > R;                  // the edge between the side and the round end
+    const rim = d === T && (where(sx - T - 1, sy) > R || where(sx - T, sy - 1) > R || where(sx - T, sy + 1) > R);                  // the edge between the side and the round end
     px(cx + sx, cy + sy, 1, 1, outline || rim ? K : d === T ? face(where(sx - T, sy), sx, sy) : side(sy));
   }
 }
@@ -413,17 +413,16 @@ function drawHeadphones() {
   };
   metal(0);
 
-  // white foam; the round end has a slightly darker middle, like a shallow dip
-  const foamSide = (sy) => (sy > PAD * 0.45 ? G1 : W), foamFace = (r) => (r > PAD - 6 ? W : G2);
-  const hubSide = () => G4, hubFace = (r) => (r < 1.6 ? W : G4);
-  drum(LX - 3, cy, HUB, 3, hubSide, hubFace);                          // left pad: its hub is on the far side
-  drum(LX, cy, PAD, DEEP, foamSide, () => W);                         // (its round end is plain)
+  // plain white foam pads; each has a small grey hub in the middle of its outer side
+  const foamSide = (sy) => (sy > PAD * 0.45 ? G1 : W), foamFace = () => W, hubColour = () => G4;
+  drum(LX - 2, cy, HUB, 2, hubColour, hubColour);                      // left pad: its hub is on the far side
+  drum(LX, cy, PAD, DEEP, foamSide, foamFace);
   drum(RX2, cy, PAD, DEEP, foamSide, foamFace);                        // right pad: its hub faces you
-  drum(RX2 + DEEP, cy, HUB, 3, hubSide, hubFace);
-  metal(290);                                                          // the end of the strip, fixed to that hub
-  cable([RX2 + DEEP + 3, cy + 1, 216, RY + 43, 212, RY + 47, 208, RY + 51],   // the other wire: out of the right hub, carrying on in the line of the strip,
-        [208, RY + 51, 202, RY + 57, 190, RY + 58, 176, RY + 58],             // then a long loose run along the front,
-        [176, RY + 58, 160, RY + 59, 142, RY + 59, 128, RY + 54]);            // and back to where the two join
+  metal(290);                                                          // the end of the strip runs in under that hub,
+  cable([RX2 + DEEP + 2, cy, 216, RY + 43, 212, RY + 47, 208, RY + 51],       // and the wire comes out the other side in the same line,
+        [208, RY + 51, 202, RY + 57, 190, RY + 58, 176, RY + 58],             // then takes a long loose run along the front
+        [176, RY + 58, 160, RY + 59, 142, RY + 59, 128, RY + 54]);            // back to where the two join
+  drum(RX2 + DEEP, cy, HUB, 2, hubColour, hubColour);
 }
 
 // The CD player: a top-loading deck with a platter, a display, transport buttons and a volume knob.
