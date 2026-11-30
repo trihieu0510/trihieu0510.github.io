@@ -390,11 +390,13 @@ function drawHeadphones() {
   const cy = HY - PAD;
   cable([115, RY + 7, 120, RY + 7, 117, RY + 15, 122, RY + 15]);       // player -> DAC
   px(113, RY + 5, 3, 5, K);                                            // plug in the side of the player
-  cable([147, RY + 11, 158, RY + 14, 150, RY + 24, 136, RY + 24],      // out of the DAC, back under it,
-        [136, RY + 24, 114, RY + 24, 110, RY + 44, 122, RY + 52]);     // and round to where it splits in two
-  cable([122, RY + 52, 130, RY + 54, 142, RY + 55, 148, RY + 50],      // one wire to the left pad: it reaches the hub behind the pad
+  cable([147, RY + 11, 158, RY + 14, 152, RY + 27, 132, RY + 28],      // out of the DAC, back under it,
+        [132, RY + 28, 100, RY + 29, 62, RY + 25, 32, RY + 30],        // all the way along the front of the player,
+        [32, RY + 30, 6, RY + 34, 8, RY + 52, 36, RY + 50],            // round in a turn,
+        [36, RY + 50, 70, RY + 48, 100, RY + 57, 128, RY + 54]);       // and back to where it splits in two
+  cable([128, RY + 54, 136, RY + 55, 144, RY + 54, 148, RY + 50],      // one wire to the left pad: it reaches the hub behind the pad
         [148, RY + 50, 152, RY + 46, 156, RY + 42, 160, RY + 38]);     // in the same line as the strip
-  px(121, RY + 51, 3, 3, K);
+  px(127, RY + 53, 3, 3, K);
   box(122, RY + 13, 22, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
   px(128, RY + 15, 12, 1, G3);
   px(124, RY + 15, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
@@ -406,7 +408,8 @@ function drawHeadphones() {
     strip.push([Math.round(mid - half * Math.cos(a) + back * F), Math.round(cy - back * F), k]);
   }
   const metal = (from) => {
-    strip.forEach(([x, y, k]) => { if (k >= from) px(x, y, 2, 2, G3); });
+    strip.forEach(([x, y, k]) => { if (k >= from) px(x - 1, y - 1, 3, 3, K); });     // a black edge
+    strip.forEach(([x, y, k]) => { if (k >= from) px(x, y, 1, 1, G1); });             // round a light core
   };
   metal(0);
 
@@ -414,13 +417,13 @@ function drawHeadphones() {
   const foamSide = (sy) => (sy > PAD * 0.45 ? G1 : W), foamFace = (r) => (r > PAD - 6 ? W : G2);
   const hubSide = () => G4, hubFace = (r) => (r < 1.6 ? W : G4);
   drum(LX - 3, cy, HUB, 3, hubSide, hubFace);                          // left pad: its hub is on the far side
-  drum(LX, cy, PAD, DEEP, foamSide, foamFace);
+  drum(LX, cy, PAD, DEEP, foamSide, () => W);                         // (its round end is plain)
   drum(RX2, cy, PAD, DEEP, foamSide, foamFace);                        // right pad: its hub faces you
   drum(RX2 + DEEP, cy, HUB, 3, hubSide, hubFace);
   metal(290);                                                          // the end of the strip, fixed to that hub
   cable([RX2 + DEEP + 3, cy + 1, 216, RY + 43, 212, RY + 47, 208, RY + 51],   // the other wire: out of the right hub, carrying on in the line of the strip,
         [208, RY + 51, 202, RY + 57, 190, RY + 58, 176, RY + 58],             // then a long loose run along the front,
-        [176, RY + 58, 158, RY + 59, 136, RY + 59, 122, RY + 52]);            // and back to where the two join
+        [176, RY + 58, 160, RY + 59, 142, RY + 59, 128, RY + 54]);            // and back to where the two join
 }
 
 // The CD player: a top-loading deck with a platter, a display, transport buttons and a volume knob.
