@@ -354,71 +354,72 @@ function sprite(rows, x, y, colours, flip = false) {
     if (colours[ch]) px(x + (flip ? row.length - 1 - c : c), y + r, 1, 1, colours[ch]);
   }));
 }
-// A cable: a plain grey line. It is given as a list of curves, each one
+// A cable: a thin black line. It is given as a list of curves, each one
 // [x0, y0, x1, y1, x2, y2, x3, y3]: from (x0, y0) to (x3, y3), bent towards the two points in between.
 function cable(...curves) {
-  for (const [x0, y0, x1, y1, x2, y2, x3, y3] of curves) for (let k = 0; k <= 120; k++) {
-    const t = k / 120, u = 1 - t;
+  for (const [x0, y0, x1, y1, x2, y2, x3, y3] of curves) for (let k = 0; k <= 160; k++) {
+    const t = k / 160, u = 1 - t;
     px(Math.round(u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3),
-       Math.round(u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3), 2, 2, G3);
+       Math.round(u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3), 1, 1, K);
   }
 }
 
-// A pair of white headphones, about as big as a CD, lying on the table to the right of the player
-// and plugged in through a small DAC. The headband arcs round the back; the cups stand upright, facing each other.
+// A pair of old-style headphones, about as big as a CD, lying on the table to the right of the player
+// and plugged in through a small DAC: a bare metal strip, and at each end a round foam pad with a small
+// hub in the middle of its outer side, where the strip is fixed. A thin wire runs to both pads.
 const RED = "#e5332a";            // the one coloured pixel on the page: the DAC's light
 
-// One ear cup: a short drum on its side. (cx, cy) is the middle of its left end, R its radius, T its thickness.
-// `padFirst` says which end the cushion is on: true = the end facing you (right), false = the far end (left).
-function drawCup(cx, cy, R, T, padFirst) {
-  const where = (sx, sy) => { const a = sx / F, b = -(sy + sx); return Math.hypot(a, b); };   // distance from the middle of a disc
+// A short drum lying on its side, seen like everything else here (you see its right-hand end).
+// (cx, cy) is the middle of its left end, R its radius, T its thickness;
+// side(sy) and face(r, sx, sy) give the colours of the curved side and of the round end.
+function drum(cx, cy, R, T, side, face) {
+  const where = (sx, sy) => Math.hypot(sx / F, sy + sx);               // distance from the middle of a disc
   const slice = (sx, sy) => { for (let d = T; d >= 0; d--) if (where(sx - d, sy) <= R) return d; return -1; };
-  const reach = Math.ceil(R * F) + T + 2, tall = Math.ceil(R * (1 + F)) + 2;
+  const reach = Math.ceil(R * F) + 2, tall = Math.ceil(R * (1 + F)) + 2;
   for (let sy = -tall; sy <= tall; sy++) for (let sx = -reach; sx <= reach + T; sx++) {
     const d = slice(sx, sy);
     if (d < 0) continue;
     const outline = slice(sx - 1, sy) < 0 || slice(sx + 1, sy) < 0 || slice(sx, sy - 1) < 0 || slice(sx, sy + 1) < 0;
-    let c;
-    if (outline) c = K;
-    else if (d === T) {                                                // the round end you can see
-      const r = where(sx - T, sy);
-      if (where(sx - T - 1, sy) > R) c = K;                            // its rim
-      else if (padFirst) c = r > R - 5 ? G2 : r > R - 6 ? G4 : (sx + sy) % 2 ? G3 : G4;       // cushion ring, then the grille
-      else c = r > R - 3 ? W : r > R - 4 ? G3 : r < 2.5 ? G4 : W;                             // shell with a ring and a dot
-    } else {                                                           // the curved side
-      const cushion = padFirst ? d >= T - 4 : d <= 3;
-      const seam = padFirst ? d === T - 5 : d === 4;
-      c = seam ? K : cushion ? (sy > R * 0.4 ? G3 : G2) : sy > R * 0.4 ? G2 : W;
-    }
-    px(cx + sx, cy + sy, 1, 1, c);
+    const rim = d === T && where(sx - T - 1, sy) > R;                  // the edge between the side and the round end
+    px(cx + sx, cy + sy, 1, 1, outline || rim ? K : d === T ? face(where(sx - T, sy), sx, sy) : side(sy));
   }
 }
 
 function drawHeadphones() {
-  const HX = 191, HY = RY + 50, SPAN = 26, CUP = 14, THICK = 9;        // middle point between the cups (on the table); half the gap; cup radius and thickness
+  const LX = 162, RX2 = 214, HY = RY + 50, PAD = 13, DEEP = 6, HUB = 5;   // left end of each pad; the table under them; pad radius and thickness; hub radius
+  const cy = HY - PAD;
   cable([115, RY + 7, 120, RY + 7, 117, RY + 15, 122, RY + 15]);       // player -> DAC
   px(113, RY + 5, 3, 5, K);                                            // plug in the side of the player
   cable([147, RY + 11, 157, RY + 13, 151, RY + 24, 139, RY + 26],      // out of the DAC, back under it,
-        [139, RY + 26, 114, RY + 28, 113, RY + 55, 131, RY + 55],      // down in a wide curve,
-        [131, RY + 55, 147, RY + 55, 146, RY + 39, 136, RY + 39],      // round a small loop,
-        [136, RY + 39, 123, RY + 39, 128, RY + 58, 160, RY + 46]);     // and along to the left cup
+        [139, RY + 26, 116, RY + 28, 114, RY + 52, 128, RY + 54],      // down in a wide curve,
+        [128, RY + 54, 142, RY + 56, 144, RY + 40, 134, RY + 40],      // round a small loop,
+        [134, RY + 40, 122, RY + 40, 130, RY + 59, 188, RY + 58]);     // and along to where it splits in two
+  cable([188, RY + 58, 178, RY + 58, 168, RY + 56, 165, RY + 46]);     // one wire to the left pad
+  cable([188, RY + 58, 200, RY + 58, 214, RY + 56, 217, RY + 46]);     // and one to the right pad
+  px(187, RY + 57, 3, 3, K);
   box(122, RY + 13, 22, 5, 5, G1, W, G2);                              // the DAC, with a blinking light
   px(128, RY + 15, 12, 1, G3);
   px(124, RY + 15, 1, 1, calm || performance.now() % 1600 < 800 ? RED : G4);
 
-  // headband: a strip on its edge, running in an arc from one cup, round the back, to the other
-  const band = [];
-  for (let k = 0; k <= 300; k++) {
-    const a = Math.PI * k / 300, across = -SPAN * Math.cos(a), back = 70 * Math.sin(a);
-    band.push([Math.round(HX + across + back * F), Math.round(HY - CUP - back * F), k]);
+  // the metal strip: from the hub of the left pad, round the back, to the hub of the right pad
+  const x0 = LX - 3, x1 = RX2 + DEEP + 4, mid = (x0 + x1) / 2, half = (x1 - x0) / 2, strip = [];
+  for (let k = 0; k <= 320; k++) {
+    const a = Math.PI * k / 320, back = 70 * Math.sin(a);
+    strip.push([Math.round(mid - half * Math.cos(a) + back * F), Math.round(cy - back * F), k]);
   }
-  band.forEach(([x, y]) => px(x - 1, y - 5, 5, 8, K));
-  band.forEach(([x, y, k]) => px(x, y - 4, 3, 6, k > 90 && k < 210 ? G3 : W));       // padded in the middle
-  band.forEach(([x, y, k]) => { if (k > 90 && k < 210) px(x, y - 4, 3, 1, G2); });
-  band.forEach(([x, y, k]) => { if (k === 90 || k === 210) px(x, y - 4, 3, 6, K); });  // where the padding starts and ends
+  const metal = (from) => {
+    strip.forEach(([x, y, k]) => { if (k >= from) px(x - 1, y - 2, 3, 4, K); });
+    strip.forEach(([x, y, k]) => { if (k >= from) px(x, y - 1, 1, 2, G2); });
+  };
+  metal(0);
 
-  drawCup(HX - SPAN - 4, HY - CUP, CUP, THICK, true);                  // left cup: you see its cushion
-  drawCup(HX + SPAN - 4, HY - CUP, CUP, THICK, false);                 // right cup: you see its shell
+  const foamSide = (sy) => (sy > PAD * 0.45 ? G3 : G2), foamFace = (r, sx, sy) => ((sx + sy) % 2 ? G2 : G1);
+  const hubSide = () => G4, hubFace = (r) => (r < 1.6 ? W : G4);
+  drum(LX - 3, cy, HUB, 3, hubSide, hubFace);                          // left pad: its hub is on the far side
+  drum(LX, cy, PAD, DEEP, foamSide, foamFace);
+  drum(RX2, cy, PAD, DEEP, foamSide, foamFace);                        // right pad: its hub faces you
+  drum(RX2 + DEEP, cy, HUB, 3, hubSide, hubFace);
+  metal(290);                                                          // the end of the strip, fixed to that hub
 }
 
 // The CD player: a top-loading deck with a platter, a display, transport buttons and a volume knob.
