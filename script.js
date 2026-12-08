@@ -109,7 +109,7 @@ const DISCS = [
     no: "04", title: "Career", short: "Work", sub: "Greatest hits",
     html: `
       <ol class="tracks">
-        <li><span class="n">1</span><div><p class="head"><b>General Learning</b><i></i><span class="len">2026 to now</span></p>AI Product Intern<p class="what">I speed up humanity's rate of learning with AI.</p></div></li>
+        <li><span class="n">1</span><div><p class="head"><b>General Learning</b><i></i><span class="len">Jul–Dec 2026</span></p>AI Product Intern<p class="what">Built and evaluated AI pipelines for generating exam questions and practice tests.</p></div></li>
         <li><span class="n">2</span><div><p class="head"><b>Department of Systems Engineering and Engineering Management, CUHK</b><i></i><span class="len">2026</span></p>Research Intern<p class="what">I built a voice-controlled vision-language-action robot arm.</p></div></li>
         <li><span class="n">3</span><div><p class="head"><b>International Student Association, CUHK</b><i></i><span class="len">2026 to now</span></p>IT Manager<p class="what">I manage the membership payment system, built the website, and automate repetitive tasks.</p></div></li>
       </ol>`
