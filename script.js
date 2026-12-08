@@ -77,7 +77,7 @@ const DISCS = [
     html: `
       <ol class="timeline">
         <li><span class="when">2025 to 2028</span><b>The Chinese University of Hong Kong</b>
-          BSc in Computational Data Science, Year 2. Minor in Risk Management Science.
+          BSc in Computational Data Science, Year 2. Planned minor in Risk Management Science.
           <small>Studying regression, optimization, data structures and programming. A mix of statistics and computer science.</small></li>
         <li><span class="when">High school</span><b>Nguyen Sieu High School, Vietnam</b>
           The Vietnamese programme and A-levels.
